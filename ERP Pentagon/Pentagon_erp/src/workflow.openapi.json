@@ -1,0 +1,1498 @@
+{
+  "/workflow/queues/sales": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Sales work queue",
+      "description": "Role: Sales",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/queues/management": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Management work queue",
+      "description": "Role: Management",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/queues/operations": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Operations work queue",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/queues/logistics": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Logistics work queue",
+      "description": "Role: Logistics",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/orders/{id}": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Order, allocations, procurement and workflow history",
+      "description": "Role: Authorized shared order roles Response data includes order, events, allocations, procurement and shipments with linked delivery records (no POD file bytes).",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/orders/{id}/submit": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Submit order to management",
+      "description": "Role: Sales",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": false,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/quality-check": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Confirm physical quality check passed",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": false,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/pack": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Confirm packaging complete",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": false,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/handover": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Transfer packed order to Logistics",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": false,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/approve": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Approve order after commercial and payment terms review",
+      "description": "Role: Management",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "commercialVerified": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ],
+                  "example": true
+                },
+                "paymentTermsVerified": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ],
+                  "example": true
+                },
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "commercialVerified",
+                "paymentTermsVerified"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/return-to-sales": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Return order to Sales for correction",
+      "description": "Role: Management",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "note"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/cancel": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Cancel before dispatch and release reserved stock",
+      "description": "Role: Management",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "note"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/reserve-stock": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Map order items to products and reserve all stock",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "orderItemId": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1
+                      },
+                      "productId": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1
+                      }
+                    },
+                    "required": [
+                      "orderItemId",
+                      "productId"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/procurement": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Request shortage procurement",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "example": 1
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "example": 1
+                },
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "productId",
+                "quantity"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/procurement/pending": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "List pending procurement approvals",
+      "description": "Role: Management",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/orders/{id}/procurement/{requestId}/review": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Approve or reject procurement",
+      "description": "Role: Management",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "APPROVED",
+                    "REJECTED"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/procurement/{requestId}/receive": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Receive approved purchase into stock",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": false,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/inventory": {
+    "get": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "List inventory and product IDs",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        }
+      ]
+    }
+  },
+  "/workflow/inventory/{productId}/adjust": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Adjust counted stock without consuming reservations",
+      "description": "Role: Operations Manager / Super Admin",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "productId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "delta": {
+                  "type": "integer",
+                  "example": 10
+                },
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "delta",
+                "note"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/orders/{id}/customer-access": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Issue or rotate 30-day customer tracking token",
+      "description": "Role: Logistics",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ]
+    }
+  },
+  "/customer/track": {
+    "post": {
+      "tags": [
+        "Customer tracking"
+      ],
+      "summary": "Get limited delivery information",
+      "description": "Role: Customer with issued token",
+      "security": [],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "token"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/customer/acknowledge": {
+    "post": {
+      "tags": [
+        "Customer tracking"
+      ],
+      "summary": "Acknowledge completed delivery",
+      "description": "Role: Customer with issued token",
+      "security": [],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "token"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/returns/{id}/receive": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Record returned goods and restock saleable quantity",
+      "description": "Role: Operations",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "restockedQuantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "example": 1
+                },
+                "note": {
+                  "type": "string",
+                  "example": "Verified and ready",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "restockedQuantity"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/workflow/returns/{id}/record-refund": {
+    "post": {
+      "tags": [
+        "Department workflow"
+      ],
+      "summary": "Record an externally processed refund (does not transfer funds)",
+      "description": "Role: Finance",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success"
+        },
+        "401": {
+          "description": "Unauthenticated"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Wrong stage or record conflict"
+        },
+        "422": {
+          "description": "Invalid input"
+        }
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "250.00"
+                },
+                "reference": {
+                  "type": "string",
+                  "example": "REF-001"
+                }
+              },
+              "required": [
+                "amount",
+                "reference"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+import {asyncHandler} from '../utils/asyncHandler.js';
+import * as service from '../services/logistics.service.js';
+import {filterSchema,idSchema,podSchema,returnSchema,returnEditSchema,reviewSchema} from '../validators/logistics.validator.js';
+const ok=(res,data,status=200)=>res.status(status).json({success:true,data});
+export const dashboard=asyncHandler(async(req,res)=>ok(res,await service.dashboard(filterSchema.parse(req.query))));
+export const operations=asyncHandler(async(_req,res)=>ok(res,await service.operations()));
+export const list=asyncHandler(async(req,res)=>res.json({success:true,...await service.list(req.params.kind,filterSchema.parse(req.query))}));
+export const detail=asyncHandler(async(req,res)=>ok(res,await service.detail(req.params.kind,idSchema.parse(req.params.id))));
+export const confirmPod=asyncHandler(async(req,res)=>ok(res,await service.confirmPod(idSchema.parse(req.params.id),podSchema.parse(req.body),req.files||{},req.user.id),201));
+export const podDetails=asyncHandler(async(req,res)=>ok(res,await service.podDetails(idSchema.parse(req.params.id))));
+export const podFile=asyncHandler(async(req,res)=>{const file=await service.podFile(idSchema.parse(req.params.id),req.params.kind);res.set({'Content-Type':file.mime,'Cache-Control':'private, no-store','Content-Disposition':'attachment','X-Content-Type-Options':'nosniff'}).send(Buffer.from(file.bytes));});
+export const createReturn=asyncHandler(async(req,res)=>ok(res,await service.createReturn(returnSchema.parse(req.body),req.user.id),201));
+export const updateReturn=asyncHandler(async(req,res)=>ok(res,await service.updateReturn(idSchema.parse(req.params.id),returnEditSchema.parse(req.body),req.user.id)));
+export const reviewReturn=asyncHandler(async(req,res)=>ok(res,await service.reviewReturn(idSchema.parse(req.params.id),reviewSchema.parse(req.body),req.user.id)));

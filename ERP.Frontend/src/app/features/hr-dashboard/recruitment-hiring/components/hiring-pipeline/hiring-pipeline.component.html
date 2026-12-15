@@ -1,0 +1,166 @@
+<div class="space-y-5">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+
+    <div>
+      <h2 class="text-2xl font-serif text-red-900">
+        Application Progress Board
+      </h2>
+
+      <p class="mt-1 text-sm text-gray-500">
+        Track candidates from screening to final hiring.
+      </p>
+    </div>
+
+    <div class="text-[10px] uppercase tracking-wider text-gray-500">
+      ★ Score ≥ 85
+      &nbsp;&nbsp;•&nbsp;&nbsp;
+      Score &lt; 75
+    </div>
+
+  </div>
+
+
+  <!-- Pipeline Columns -->
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+
+    @for (column of pipeline(); track column.title; let colIndex = $index) {
+
+    <!-- Column -->
+    <div class="min-h-[500px] rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+
+      <!-- Column Header -->
+      <div class="flex items-center justify-between">
+
+        <h3 class="text-sm font-semibold tracking-wide text-red-900">
+          {{ column.title }}
+        </h3>
+
+        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-red-800 text-[11px] text-white">
+          {{ column.candidates.length }}
+        </span>
+
+      </div>
+
+
+      <!-- Divider -->
+      <div class="my-3 border-b border-red-100"></div>
+
+
+      <!-- Candidates -->
+      <div class="space-y-3">
+
+        @for (
+        candidate of column.candidates;
+        track candidate.name;
+        let i = $index
+        ) {
+
+        <!-- Candidate Card -->
+        <div class="rounded-lg border border-gray-200 p-3 transition hover:shadow-sm">
+
+          <!-- Candidate Name -->
+          <h4 class="text-sm font-semibold text-red-900">
+            {{ candidate.name }}
+          </h4>
+
+
+          <!-- Job Title -->
+          <p class="mt-1 text-[10px] font-medium uppercase tracking-wide text-gray-600">
+            {{ candidate.designation }}
+          </p>
+
+
+          <!-- Email -->
+          <p class="mt-1 text-[10px] text-gray-500 break-all">
+            {{ candidate.email }}
+          </p>
+
+
+          <!-- Experience + Score -->
+          <div class="mt-3 flex items-center justify-between">
+
+            <span class="text-[10px] text-gray-500">
+              {{ candidate.experience }}
+            </span>
+
+            <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
+              ★ {{ candidate.score }}
+            </span>
+
+          </div>
+
+
+          <!-- View CV -->
+          <button type="button" (click)="viewCV(candidate.id)"
+            class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 bg-red-50 py-1.5 text-[10px] font-medium text-red-700 transition hover:bg-red-100">
+
+            <!-- PDF Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+
+            View CV
+
+          </button>
+
+
+          <!-- Action Buttons -->
+          <div class="mt-2 flex gap-2">
+
+            <!-- Reject / Backward -->
+            <button type="button"
+              class="flex-1 rounded-md border border-gray-300 py-1.5 text-[10px] font-medium transition hover:bg-gray-100"
+              (click)="moveBackward(colIndex, i)">
+              Reject
+            </button>
+
+
+            <!-- Advance / Hire -->
+            @if (colIndex === pipeline().length - 1) {
+
+            <button type="button"
+              class="flex-1 rounded-md bg-green-700 py-1.5 text-[10px] font-medium text-white transition hover:bg-green-800"
+              (click)="hireCandidate(candidate)">
+              Hire
+            </button>
+
+            } @else {
+
+            <button type="button"
+              class="flex-1 rounded-md bg-red-800 py-1.5 text-[10px] font-medium text-white transition hover:bg-red-900"
+              (click)="moveForward(colIndex, i)">
+              Advance
+            </button>
+
+            }
+
+          </div>
+
+        </div>
+
+        }
+
+        <!-- Empty Column -->
+        @if (column.candidates.length === 0) {
+
+        <div class="rounded-lg border border-dashed border-gray-300 py-10 text-center">
+          <p class="text-xs text-gray-400">
+            No candidates
+          </p>
+        </div>
+
+        }
+
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

@@ -1,0 +1,82 @@
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+
+  <!-- Header -->
+  <app-onboarding-header (prepareChecklist)="prepareChecklist()">
+  </app-onboarding-header>
+
+ <!-- Body -->
+<div class="grid grid-cols-12">
+
+  @if (employeeOnboardService.selectedEmployee(); as selectedEmployee) {
+
+    <!-- ===================== -->
+    <!-- Employee List -->
+    <!-- ===================== -->
+
+    <div class="col-span-4 border-r border-gray-200">
+
+      <app-employee-list
+        [employees]="employeeOnboardService.employees()"
+        [selectedEmployee]="employeeOnboardService.selectedEmployee()!"
+        (selectEmployee)="selectEmployee($event)"
+        >
+      </app-employee-list>
+
+    </div>
+
+    <!-- ===================== -->
+    <!-- Right Side -->
+    <!-- ===================== -->
+
+    <div class="col-span-8 p-3 space-y-6">
+
+      <!-- Employee Profile -->
+
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-3">
+
+        <app-employee-profile
+          [employee]="selectedEmployee"
+          [canGenerateCode]="isChecklistCompleted()"
+          (generateCode)="generateEmployeeCode()">
+        </app-employee-profile>
+
+      </div>
+
+      <!-- Checklist -->
+
+      <div class="rounded-xl border border-gray-200 bg-white shadow-sm p-6">
+
+        <app-checklist
+          [checklist]="employeeOnboardService.checklist()"
+          (toggle)="toggleChecklist($event)">
+        </app-checklist>
+
+      </div>
+
+    </div>
+
+  }
+
+  @else {
+
+    <div class="col-span-12 flex items-center justify-center py-20">
+
+      <p class="text-sm text-gray-500">
+        No onboarding employees found.
+      </p>
+
+    </div>
+
+  }
+
+</div>
+
+
+</div>
+
+@if (showPreparationForm()) {
+
+<app-onboarding-preparation-form (close)="closePreparationForm()" (createChecklist)="createChecklist($event)">
+</app-onboarding-preparation-form>
+
+}

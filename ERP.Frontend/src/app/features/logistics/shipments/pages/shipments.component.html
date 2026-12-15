@@ -1,0 +1,184 @@
+<div class="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+
+  <!-- ========================================================= -->
+  <!-- HEADER -->
+  <!-- ========================================================= -->
+
+  <div
+    class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+  >
+
+    <div>
+
+      <div class="flex items-center gap-3">
+
+        <div
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-xl"
+        >
+          🚚
+        </div>
+
+        <div>
+
+          <h1
+            class="text-2xl font-bold tracking-tight text-gray-900"
+          >
+            Shipments & Delivery Tracking
+          </h1>
+
+          <p
+            class="mt-1 text-sm text-gray-500"
+          >
+            Monitor dispatched shipments and track their delivery progress
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================= -->
+    <!-- HEADER ACTIONS -->
+    <!-- ======================================================= -->
+
+    <div class="flex items-center gap-3">
+
+      <div
+        class="hidden rounded-lg border border-gray-200 bg-white px-4 py-2.5 shadow-sm sm:block"
+      >
+
+        <p
+          class="text-[10px] font-medium uppercase tracking-wide text-gray-400"
+        >
+          Tracking
+        </p>
+
+        <p
+          class="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-green-600"
+        >
+
+          <span
+            class="h-1.5 w-1.5 rounded-full bg-green-500"
+          ></span>
+
+          Live
+
+        </p>
+
+      </div>
+
+
+       <!-- New Shipment -->
+  <button
+    type="button"
+    (click)="openNewShipment()"
+    class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-red-700"
+  >
+    <span class="material-symbols-outlined text-[18px]">
+      add
+    </span>
+
+    New Shipment
+  </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================================================= -->
+  <!-- KPI STRIP -->
+  <!-- ========================================================= -->
+
+  <section>
+
+    <app-shipment-kpi-strip>
+    </app-shipment-kpi-strip>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- ACTIVE TRACKING BOARD -->
+  <!-- ========================================================= -->
+
+  <section class="mt-6">
+
+    <app-shipment-tracking-board
+      (viewShipment)="onViewShipment($event)"
+    >
+    </app-shipment-tracking-board>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- SHIPMENT FILTERS -->
+  <!-- ========================================================= -->
+
+  <section class="mt-6">
+
+    <app-shipment-filters
+      (filterChange)="onFilterChange($event)"
+      (reset)="onResetFilters()"
+    >
+    </app-shipment-filters>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- SHIPMENT LIST -->
+  <!-- ========================================================= -->
+
+  <section class="mt-6">
+
+    <app-shipment-list
+      [shipments]="filteredShipments"
+      (viewShipment)="onViewShipmentFromList($event)"
+    >
+    </app-shipment-list>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- SHIPMENT TIMELINE -->
+  <!-- ========================================================= -->
+
+  @if (selectedShipmentNumber) {
+
+    <section class="mt-6">
+
+      <app-shipment-timeline
+        [shipmentNumber]="selectedShipmentNumber"
+        [events]="timelineEvents"
+      >
+      </app-shipment-timeline>
+
+    </section>
+
+  }
+
+  <!-- ========================================================= -->
+  <!-- FUTURE DETAIL COMPONENT -->
+  <!-- ========================================================= -->
+
+  <app-shipment-detail
+    [shipment]="selectedShipment"
+    [isOpen]="isTrackingOpen"
+    (close)="onCloseTracking()"
+  >
+  </app-shipment-detail>
+  
+
+
+  <app-new-shipment-form
+  [isOpen]="isNewShipmentOpen"
+  (close)="closeNewShipment()"
+  (submitShipment)="onCreateShipment($event)"
+></app-new-shipment-form>
+
+</div>

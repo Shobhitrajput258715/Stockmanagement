@@ -1,0 +1,38 @@
+<div class="flex flex-col gap-6">
+
+  <!-- ===================================================== -->
+  <!-- Budget & Assets Header -->
+  <!-- ===================================================== -->
+
+  <app-budget-assets-header
+    (financialYearChanged)="onFinancialYearChanged($event)"
+    (tabChanged)="onTabChanged($event)">
+  </app-budget-assets-header>
+
+  <!-- ===================================================== -->
+  <!-- Budget Tracking -->
+  <!-- ===================================================== -->
+
+  @if (activeTab === 'budget') {
+
+    <app-budget-tracking>
+    </app-budget-tracking>
+
+  }
+
+
+  <!-- ===================================================== -->
+  <!-- Fixed Asset Register -->
+  <!-- ===================================================== -->
+
+  @if (activeTab === 'assets') {
+
+    <app-budget-summary-cards>
+    </app-budget-summary-cards>
+
+    <app-assets-budget-center>
+    </app-assets-budget-center>
+
+  }
+
+</div>

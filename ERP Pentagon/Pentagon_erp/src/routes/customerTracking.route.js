@@ -1,0 +1,11 @@
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import {z} from 'zod';
+import {asyncHandler} from '../utils/asyncHandler.js';
+import * as c from '../services/customerTracking.service.js';
+const router=express.Router();
+router.use(rateLimit({windowMs:60000,limit:30,standardHeaders:true,legacyHeaders:false}),(_req,res,next)=>{res.set('Cache-Control','no-store');next();});
+const token=req=>z.object({token:z.string().regex(/^[a-f0-9]{64}$/)}).parse(req.body).token;
+router.post('/track',asyncHandler(async(req,res)=>res.json({success:true,data:await c.track(token(req))})));
+router.post('/acknowledge',asyncHandler(async(req,res)=>res.json({success:true,data:await c.acknowledge(token(req))})));
+export default router;

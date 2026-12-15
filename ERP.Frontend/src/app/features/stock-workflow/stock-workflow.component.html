@@ -1,0 +1,192 @@
+<main class="stock-shell">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Pentagon ERP <span>/</span> {{ isOperations ? 'Operations' : 'Logistics' }}</p>
+      <h1>{{ title }}</h1>
+      <p class="muted">{{ isOperations ? 'Record received stock and hand it over to Logistics.' : 'Receive, track and manage delivery of stock from Operations.' }}</p>
+    </div>
+    <button type="button" class="button secondary" (click)="load()" [disabled]="loading">Refresh</button>
+  </header>
+
+  <nav class="module-nav" aria-label="Department navigation">
+    <a *ngFor="let item of links" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ item.label }}</a>
+  </nav>
+
+  <div *ngIf="notice" class="notice success" role="status">{{ notice }}</div>
+  <div *ngIf="error" class="notice error" role="alert">{{ error }}</div>
+  <div *ngIf="loading" class="loading" role="status">Loading records…</div>
+
+  <ng-container *ngIf="view === 'operationsDashboard' && dashboard as d">
+    <section class="metric-grid">
+      <article class="metric"><span>Total Stock Entries</span><strong>{{ d['totalStockEntries'] | number }}</strong></article>
+      <article class="metric"><span>Pending Stock Entries</span><strong>{{ d['pendingStockEntries'] | number }}</strong></article>
+      <article class="metric"><span>Completed Stock Entries</span><strong>{{ d['completedStockEntries'] | number }}</strong></article>
+      <article class="metric"><span>Stock Sent to Logistics</span><strong>{{ d['stockSentToLogistics'] | number }}</strong></article>
+    </section>
+    <section class="panel quick-actions">
+      <div><h2>Quick Actions</h2><p class="muted">Start a stock record or review an existing entry.</p></div>
+      <a class="button primary" routerLink="/operations/new-stock">New Stock Entry</a>
+      <a class="button secondary" routerLink="/operations/invoices">Invoice Management</a>
+      <a class="button secondary" routerLink="/operations/stock-information">View Stock Information</a>
+      <a class="button secondary" routerLink="/operations/sent-to-logistics">Review Transfers</a>
+    </section>
+    <section class="dashboard-grid">
+      <article class="panel">
+        <div class="panel-title"><div><h2>Stock Overview</h2><p class="muted">Entries by current workflow status</p></div></div>
+        <div class="overview-row" *ngFor="let status of ['PENDING','SENT_TO_LOGISTICS','RECEIVED','REJECTED','PROCESSING','IN_TRANSIT','DELIVERED','COMPLETED']">
+          <div><span>{{ status.replaceAll('_', ' ') }}</span><strong>{{ overviewCount(status) }}</strong></div>
+          <div class="bar"><span [style.width.%]="d['totalStockEntries'] ? overviewCount(status) / d['totalStockEntries'] * 100 : 0"></span></div>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-title"><div><h2>Recent Activities</h2><p class="muted">Latest stock actions</p></div></div>
+        <div class="activity-row" *ngFor="let activity of d['recentActivities']">
+          <span class="activity-dot"></span>
+          <div><strong>{{ activityLabel(activity) }}</strong><p>{{ activity['invoiceNumber'] }} · {{ actorName(activity['performedBy']) }}</p><small>{{ activity['createdAt'] | date:'medium' }} <span *ngIf="activity['remarks']">· {{ activity['remarks'] }}</span></small></div>
+        </div>
+        <p *ngIf="!d['recentActivities']?.length" class="empty">No activities recorded yet.</p>
+      </article>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><div><h2>Recent Stock Entries</h2><p class="muted">Latest Operations records</p></div><a routerLink="/operations/stock-information">View all</a></div>
+      <div class="table-scroll"><table><thead><tr><th>Entry ID</th><th>Invoice</th><th>Supplier</th><th>Item</th><th>Quantity</th><th>Status</th><th></th></tr></thead><tbody>
+        <tr *ngFor="let row of d['recentStockEntries']"><td>{{ row['entryNumber'] }}</td><td>{{ row['invoiceNumber'] }}</td><td>{{ row['supplierName'] }}</td><td>{{ row['itemName'] }}</td><td>{{ row['quantity'] }} {{ row['unit'] }}</td><td><span class="badge">{{ rowActionLabel(row['status']) }}</span></td><td><button class="text-button" (click)="openEntry(row)">Details</button></td></tr>
+        <tr *ngIf="!d['recentStockEntries']?.length"><td colspan="7" class="empty">No stock entries yet.</td></tr>
+      </tbody></table></div>
+    </section>
+  </ng-container>
+
+  <ng-container *ngIf="view === 'logisticsDashboard' && dashboard as d">
+    <section class="metric-grid logistics-metrics">
+      <article class="metric"><span>Total Received Stock</span><strong>{{ d['totalReceivedStock'] | number }}</strong></article>
+      <article class="metric"><span>Pending Processing</span><strong>{{ d['pendingProcessing'] | number }}</strong></article>
+      <article class="metric"><span>In Transit</span><strong>{{ d['inTransit'] | number }}</strong></article>
+      <article class="metric"><span>Delivered Stock</span><strong>{{ d['deliveredStock'] | number }}</strong></article>
+      <article class="metric"><span>Pending Deliveries</span><strong>{{ d['pendingDeliveries'] | number }}</strong></article>
+      <article class="metric"><span>Completed Deliveries</span><strong>{{ d['completedDeliveries'] | number }}</strong></article>
+    </section>
+    <section class="panel quick-actions">
+      <div><h2>Quick Actions</h2><p class="muted">Review incoming transfers, update tracking or plan a delivery.</p></div>
+      <a class="button primary" routerLink="/logistics/incoming-stock">Incoming Stock <span class="count-chip">{{ d['incomingStock'] }}</span></a>
+      <a class="button secondary" routerLink="/logistics/stock-tracking">Update Stock Tracking</a>
+      <a class="button secondary" routerLink="/logistics/delivery-management">Manage Deliveries</a>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><div><h2>Recent Stock Activity</h2><p class="muted">Transfers and stock currently in Logistics</p></div></div>
+      <div class="table-scroll"><table><thead><tr><th>Entry ID</th><th>Invoice</th><th>Supplier</th><th>Item</th><th>Quantity</th><th>Transfer Date</th><th>Status</th><th></th></tr></thead><tbody>
+        <tr *ngFor="let row of d['recentStock']"><td>{{ row['entryNumber'] }}</td><td>{{ row['invoiceNumber'] }}</td><td>{{ row['supplierName'] }}</td><td>{{ row['itemName'] }}</td><td>{{ row['quantity'] }} {{ row['unit'] }}</td><td>{{ row['transfers']?.[0]?.transferAt | date:'medium' }}</td><td><span class="badge">{{ rowActionLabel(row['status']) }}</span></td><td><a class="text-button" routerLink="/logistics/incoming-stock">Open queue</a></td></tr>
+        <tr *ngIf="!d['recentStock']?.length"><td colspan="8" class="empty">No stock has reached Logistics yet.</td></tr>
+      </tbody></table></div>
+    </section>
+  </ng-container>
+
+  <section *ngIf="view === 'newEntry'" class="panel form-panel">
+    <div class="panel-title"><div><h2>{{ entryMode === 'edit' ? 'Edit Stock Entry' : 'Enter Received Stock' }}</h2><p class="muted">The stock ID is generated when the entry is saved.</p></div><a class="button secondary" routerLink="/operations/stock-information">Back to stock information</a></div>
+    <form #entryForm="ngForm" (ngSubmit)="saveEntry()">
+      <div class="form-grid">
+        <label>Invoice Number <span class="required">*</span><input name="invoiceNumber" required maxlength="80" [(ngModel)]="form['invoiceNumber']" placeholder="Invoice number"></label>
+        <label>Invoice Date<input name="invoiceDate" type="date" [(ngModel)]="form['invoiceDate']"></label>
+        <label>Supplier Name <span class="required">*</span><input name="supplierName" required maxlength="160" [(ngModel)]="form['supplierName']"></label>
+        <label>Supplier Contact<input name="supplierContact" maxlength="80" [(ngModel)]="form['supplierContact']"></label>
+        <label>Item Name <span class="required">*</span><input name="itemName" required maxlength="180" [(ngModel)]="form['itemName']"></label>
+        <label>Category<input name="category" maxlength="100" [(ngModel)]="form['category']"></label>
+        <label class="wide">Item Description<textarea name="itemDescription" rows="2" maxlength="3000" [(ngModel)]="form['itemDescription']"></textarea></label>
+        <label>Quantity <span class="required">*</span><input name="quantity" type="number" required min="1" step="1" [(ngModel)]="form['quantity']"></label>
+        <label>Unit <span class="required">*</span><input name="unit" required maxlength="40" [(ngModel)]="form['unit']" placeholder="pcs, kg, box…"></label>
+        <label>Unit Price<input name="unitPrice" type="number" min="0" step="0.01" [(ngModel)]="form['unitPrice']"></label>
+        <label>Total Amount<input name="totalAmount" type="number" min="0" step="0.01" [(ngModel)]="form['totalAmount']"></label>
+        <label>Warehouse / Location <span class="required">*</span><input name="warehouse" required maxlength="180" [(ngModel)]="form['warehouse']"></label>
+        <label>Received Date<input name="receivedDate" type="date" [(ngModel)]="form['receivedDate']"></label>
+        <label class="wide">Remarks<textarea name="remarks" rows="2" maxlength="3000" [(ngModel)]="form['remarks']"></textarea></label>
+        <label class="wide">Invoice Scan / Upload <span class="subtle">PDF, JPG, JPEG or PNG · up to 10 MB</span><input name="invoice" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" (change)="onInvoiceSelected($event)"></label>
+      </div>
+      <div class="file-preview" *ngIf="invoiceFile"><strong>{{ invoiceFile.name }}</strong><a [href]="invoicePreviewUrl" target="_blank" rel="noopener">Open preview</a><span>{{ invoiceFile.size / 1024 | number:'1.0-0' }} KB</span></div>
+      <div class="file-preview" *ngIf="entryMode === 'edit' && selected?.['invoiceDocument'] && !invoiceFile"><strong>Current invoice: {{ selected?.['invoiceDocument']?.fileName }}</strong><button type="button" class="text-button" (click)="viewInvoice(selected!)">Open current invoice</button></div>
+      <div class="form-actions"><button class="button primary" [disabled]="entryForm.invalid || saving">{{ saving ? 'Saving…' : entryMode === 'edit' ? 'Save Changes' : 'Create Stock Entry' }}</button><a class="button secondary" routerLink="/operations/stock-information">Cancel</a></div>
+    </form>
+  </section>
+
+  <section *ngIf="['invoiceManagement','stockInfo','stockHistory','sentToLogistics','incomingStock','receivedStock','stockTracking'].includes(view)" class="panel">
+    <div class="panel-title"><div><h2>{{ title }}</h2><p class="muted">Search invoice number, stock ID, supplier or item.</p></div><a *ngIf="view === 'stockInfo'" class="button primary" routerLink="/operations/new-stock">+ New Stock Entry</a></div>
+    <form class="filters" (ngSubmit)="applyFilters()">
+      <label>Search<input name="search" [(ngModel)]="search" placeholder="Invoice, stock ID, supplier…"></label>
+      <label *ngIf="view === 'invoiceManagement' || view === 'stockInfo' || view === 'stockHistory'">Status<select name="statusFilter" [(ngModel)]="statusFilter"><option value="">All statuses</option><option *ngFor="let status of ['PENDING','SENT_TO_LOGISTICS','RECEIVED','REJECTED','PROCESSING','IN_TRANSIT','DELIVERED','COMPLETED']" [value]="status">{{ status.replaceAll('_',' ') }}</option></select></label>
+      <label *ngIf="view !== 'deliveryManagement' && view !== 'deliveryHistory'">Sort by<select name="sortBy" [(ngModel)]="sortBy"><option value="createdAt">Created date</option><option value="entryNumber">Stock Entry ID</option><option value="invoiceNumber">Invoice number</option><option value="supplierName">Supplier</option><option value="itemName">Item</option><option value="quantity">Quantity</option><option value="status">Status</option></select></label>
+      <label *ngIf="view !== 'deliveryManagement' && view !== 'deliveryHistory'">Order<select name="sortOrder" [(ngModel)]="sortOrder"><option value="desc">Newest / Z–A</option><option value="asc">Oldest / A–Z</option></select></label>
+      <label>From<input name="from" type="date" [(ngModel)]="from"></label>
+      <label>To<input name="to" type="date" [(ngModel)]="to"></label>
+      <button class="button primary" [disabled]="loading">Search</button><button type="button" class="button secondary" (click)="resetFilters()">Reset</button>
+    </form>
+    <div class="table-scroll"><table><thead><tr>
+      <th>Stock Entry ID</th><th>Invoice Number</th><th>Invoice Date</th><th>Supplier</th><th>Item</th><th>Category</th><th>Quantity</th><th>Warehouse</th><th>Received Date</th><th>Status</th><th *ngIf="view === 'incomingStock' || view === 'sentToLogistics'">Transfer Date · Sent By</th><th *ngIf="view === 'receivedStock'">Accepted Date · Received By</th><th *ngIf="view === 'stockTracking'">Last Updated</th><th *ngIf="view === 'stockTracking'">Latest Tracking Remark</th><th>Invoice</th><th>Actions</th>
+    </tr></thead><tbody>
+      <tr *ngFor="let row of rows">
+        <td>{{ row['entryNumber'] }}</td><td>{{ row['invoiceNumber'] }}</td><td>{{ row['invoiceDate'] | date:'mediumDate' }}</td><td>{{ row['supplierName'] }}</td><td>{{ row['itemName'] }}</td><td>{{ row['category'] || '—' }}</td><td>{{ row['quantity'] }} {{ row['unit'] }}</td><td>{{ row['currentLocation'] || row['warehouse'] }}</td><td>{{ row['receivedDate'] | date:'mediumDate' }}</td><td><span class="badge" [class.rejected]="row['status'] === 'REJECTED'">{{ rowActionLabel(row['status']) }}</span></td>
+        <td *ngIf="view === 'incomingStock' || view === 'sentToLogistics'">{{ row['transfers']?.[0]?.transferAt | date:'medium' }}<br><small>{{ actorName(row['transfers']?.[0]?.sentBy) }}</small></td>
+        <td *ngIf="view === 'receivedStock'">{{ row['receipts']?.[0]?.receivedAt | date:'medium' }}<br><small>{{ actorName(row['receipts']?.[0]?.receivedBy) }}</small></td>
+        <td *ngIf="view === 'stockTracking'">{{ row['updatedAt'] | date:'medium' }}</td><td *ngIf="view === 'stockTracking'">{{ row['trackingEvents']?.[0]?.remarks || '—' }}</td>
+        <td><button *ngIf="row['invoiceDocument']" class="text-button" (click)="viewInvoice(row)">View</button><span *ngIf="!row['invoiceDocument']" class="subtle">—</span></td>
+        <td class="actions"><button class="text-button" (click)="openEntry(row)">Details</button>
+          <button *ngIf="isOperations && ['PENDING','REJECTED'].includes(row['status']) && view !== 'sentToLogistics'" class="text-button" (click)="editEntry(row)">Edit</button>
+          <button *ngIf="view === 'stockInfo' && canDeleteEntry(row)" class="text-button danger-text" (click)="deleteEntry(row)">Delete</button>
+          <button *ngIf="view === 'sentToLogistics' && row['status'] === 'PENDING'" class="text-button" (click)="sendToLogistics(row)">Send</button>
+          <button *ngIf="view === 'incomingStock'" class="text-button" (click)="acceptStock(row)">Accept</button>
+          <button *ngIf="view === 'incomingStock'" class="text-button danger-text" (click)="rejectStock(row)">Reject</button>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && !rows.length"><td colspan="16" class="empty">No stock entries match this view.</td></tr>
+    </tbody></table></div>
+    <div class="pagination"><span>{{ total }} stock entries</span><div><button class="button secondary" [disabled]="page <= 1 || loading" (click)="movePage(-1)">Previous</button><span>Page {{ page }} of {{ totalPages || 1 }}</span><button class="button secondary" [disabled]="page >= totalPages || loading" (click)="movePage(1)">Next</button></div></div>
+  </section>
+
+  <section *ngIf="selected && ['invoiceManagement','stockInfo','stockHistory','sentToLogistics','incomingStock','receivedStock','stockTracking'].includes(view)" class="panel detail-panel">
+    <div class="panel-title"><div><h2>{{ selected['entryNumber'] }} · {{ selected['itemName'] }}</h2><p class="muted">Stock details, handover record and activity timeline</p></div><button class="button secondary" (click)="selected = null">Close Details</button></div>
+    <div class="detail-grid">
+      <div><span>Invoice Number</span><strong>{{ selected['invoiceNumber'] }}</strong></div><div><span>Invoice Date</span><strong>{{ selected['invoiceDate'] | date:'mediumDate' }}</strong></div>
+      <div><span>Supplier</span><strong>{{ selected['supplierName'] }}</strong></div><div><span>Contact</span><strong>{{ selected['supplierContact'] || '—' }}</strong></div>
+      <div><span>Item / Category</span><strong>{{ selected['itemName'] }} · {{ selected['category'] || 'Uncategorized' }}</strong></div><div><span>Quantity</span><strong>{{ selected['quantity'] }} {{ selected['unit'] }}</strong></div>
+      <div><span>Warehouse</span><strong>{{ selected['warehouse'] }}</strong></div><div><span>Current Location</span><strong>{{ selected['currentLocation'] || selected['warehouse'] }}</strong></div>
+      <div><span>Received Date</span><strong>{{ selected['receivedDate'] | date:'mediumDate' }}</strong></div><div><span>Current Status</span><strong><span class="badge">{{ rowActionLabel(selected['status']) }}</span></strong></div>
+      <div><span>Unit Price</span><strong>{{ selected['unitPrice'] ? (selected['unitPrice'] | currency) : '—' }}</strong></div><div><span>Total Amount</span><strong>{{ selected['totalAmount'] ? (selected['totalAmount'] | currency) : '—' }}</strong></div>
+      <div class="wide"><span>Description / Remarks</span><strong>{{ selected['itemDescription'] || selected['remarks'] || '—' }}</strong></div>
+      <div><span>Created By</span><strong>{{ actorName(selected['createdBy']) }}</strong></div><div><span>Created Date</span><strong>{{ selected['createdAt'] | date:'medium' }}</strong></div>
+    </div>
+    <div class="detail-actions"><button *ngIf="selected['invoiceDocument']" class="button secondary" (click)="viewInvoice(selected!)">View Invoice</button><button *ngIf="selected['invoiceDocument']" class="button secondary" (click)="downloadInvoice(selected!)">Download Invoice</button><button *ngIf="isOperations && ['PENDING','REJECTED'].includes(selected['status'])" class="button secondary" (click)="editEntry(selected!)">Edit Entry</button><button *ngIf="isOperations && canDeleteEntry(selected)" class="button secondary danger-text" (click)="deleteEntry(selected!)">Delete Entry</button><button *ngIf="isOperations && selected['status'] === 'PENDING'" class="button primary" (click)="sendToLogistics(selected!)">Send to Logistics</button></div>
+    <div class="timeline-grid">
+      <article><h3>Transfer and Receiving History</h3><div class="timeline-row" *ngFor="let transfer of selected['transfers']"><span class="timeline-dot"></span><div><strong>Sent to Logistics</strong><p>{{ actorName(transfer['sentBy']) }} · {{ transfer['transferAt'] | date:'medium' }}</p><small>{{ transfer['remarks'] || 'No transfer remarks' }}</small></div></div><div class="timeline-row" *ngFor="let receipt of selected['receipts']"><span class="timeline-dot" [class.red-dot]="receipt['status'] === 'REJECTED'"></span><div><strong>{{ receipt['status'] === 'ACCEPTED' ? 'Accepted by Logistics' : 'Rejected by Logistics' }}</strong><p>{{ actorName(receipt['receivedBy']) }} · {{ receipt['receivedAt'] | date:'medium' }}</p><small>{{ receipt['remarks'] }}</small></div></div><p *ngIf="!selected['transfers']?.length && !selected['receipts']?.length" class="empty">No handover history yet.</p></article>
+      <article><h3>Tracking Timeline</h3><div class="timeline-row" *ngFor="let track of selected['trackingEvents']"><span class="timeline-dot"></span><div><strong>{{ rowActionLabel(track['status']) }} · {{ track['location'] }}</strong><p>{{ actorName(track['createdBy']) }} · {{ track['createdAt'] | date:'medium' }}</p><small>{{ track['remarks'] || '—' }}</small></div></div><p *ngIf="!selected['trackingEvents']?.length" class="empty">No tracking updates yet.</p></article>
+    </div>
+    <section *ngIf="view === 'stockTracking' && trackingOptions().length" class="tracking-form"><h3>Add Tracking Update</h3><form class="form-grid compact" (ngSubmit)="saveTracking()"><label>Status<select name="trackStatus" [(ngModel)]="trackingForm.status"><option *ngFor="let status of trackingOptions()" [value]="status">{{ status.replaceAll('_',' ') }}</option></select></label><label>Current Location<input name="trackLocation" required maxlength="180" [(ngModel)]="trackingForm.location"></label><label class="wide">Tracking Remarks<textarea name="trackRemarks" rows="2" maxlength="2000" [(ngModel)]="trackingForm.remarks"></textarea></label><div class="wide"><button class="button primary" [disabled]="saving || !trackingForm.location.trim()">Save Tracking Update</button></div></form></section>
+    <article class="panel nested-panel"><h3>Activity History</h3><div class="activity-row" *ngFor="let activity of selected['activities']"><span class="activity-dot"></span><div><strong>{{ activityLabel(activity) }} <span *ngIf="activity['previousStatus'] || activity['newStatus']">· {{ activity['previousStatus'] || '—' }} → {{ activity['newStatus'] || '—' }}</span></strong><p>{{ actorName(activity['performedBy']) }} · {{ activity['createdAt'] | date:'medium' }}</p><small>{{ activity['remarks'] || '—' }}</small></div></div><p *ngIf="!selected['activities']?.length" class="empty">No activity has been recorded.</p></article>
+  </section>
+
+  <section *ngIf="view === 'deliveryManagement' || view === 'deliveryHistory'" class="panel">
+    <div class="panel-title"><div><h2>{{ title }}</h2><p class="muted">Create a delivery for received stock and record status changes through completion.</p></div></div>
+    <form *ngIf="view === 'deliveryManagement'" #deliveryNgForm="ngForm" class="delivery-form" (ngSubmit)="saveDelivery()">
+      <h3>{{ deliveryEditId ? 'Update Delivery Details' : 'Create Delivery' }}</h3>
+      <div class="form-grid">
+        <label>Stock Entry <span class="required">*</span><select name="stockEntryId" required [disabled]="!!deliveryEditId" [(ngModel)]="deliveryForm['stockEntryId']"><option value="">Select received stock</option><option *ngFor="let stock of eligibleStock" [value]="stock.id">{{ stock.entryNumber }} · {{ stock.invoiceNumber }} · {{ stock.itemName }}</option></select></label>
+        <label>Delivery Date <span class="required">*</span><input name="deliveryDate" type="date" required [(ngModel)]="deliveryForm['deliveryDate']"></label>
+        <label>Destination <span class="required">*</span><input name="destination" required maxlength="240" [(ngModel)]="deliveryForm['destination']"></label>
+        <label>Receiver Name <span class="required">*</span><input name="receiverName" required maxlength="160" [(ngModel)]="deliveryForm['receiverName']"></label>
+        <label>Receiver Contact<input name="receiverContact" maxlength="80" [(ngModel)]="deliveryForm['receiverContact']"></label>
+        <label>Transport Details<input name="transportDetails" maxlength="300" [(ngModel)]="deliveryForm['transportDetails']"></label>
+        <label>Tracking Number<input name="deliveryTracking" maxlength="120" [(ngModel)]="deliveryForm['trackingNumber']"></label>
+        <label>Delivery Remarks<input name="deliveryRemarks" maxlength="2000" [(ngModel)]="deliveryForm['remarks']"></label>
+      </div>
+      <div class="form-actions"><button class="button primary" [disabled]="deliveryNgForm.invalid || saving">{{ deliveryEditId ? 'Save Delivery Changes' : 'Create Delivery' }}</button><button *ngIf="deliveryEditId" type="button" class="button secondary" (click)="cancelDeliveryEdit()">Cancel Edit</button></div>
+    </form>
+    <form class="filters" (ngSubmit)="applyFilters()"><label>Search<input name="search" [(ngModel)]="search" placeholder="Delivery, tracking, destination…"></label><label>Status<select name="status" [(ngModel)]="statusFilter"><option value="">All statuses</option><option *ngFor="let status of ['PENDING','ASSIGNED','IN_TRANSIT','DELIVERED','COMPLETED','FAILED']" [value]="status">{{ status.replaceAll('_',' ') }}</option></select></label><label>From<input type="date" name="from" [(ngModel)]="from"></label><label>To<input type="date" name="to" [(ngModel)]="to"></label><button class="button primary" [disabled]="loading">Search</button><button type="button" class="button secondary" (click)="resetFilters()">Reset</button></form>
+    <div class="table-scroll"><table><thead><tr><th>Delivery ID</th><th>Stock Entry / Invoice</th><th>Delivery Date</th><th>Destination</th><th>Receiver</th><th>Transport / Tracking</th><th>Status</th><th>Remarks</th><th>Actions</th></tr></thead><tbody>
+      <tr *ngFor="let row of deliveries"><td>{{ row['deliveryNumber'] }}</td><td>{{ row['stockEntry']?.['entryNumber'] }}<br><small>{{ row['stockEntry']?.['invoiceNumber'] }}</small></td><td>{{ row['deliveryDate'] | date:'mediumDate' }}</td><td>{{ row['destination'] }}</td><td>{{ row['receiverName'] }}<br><small>{{ row['receiverContact'] }}</small></td><td>{{ row['transportDetails'] || '—' }}<br><small>{{ row['trackingNumber'] || 'No tracking number' }}</small></td><td><span class="badge" [class.rejected]="row['status'] === 'FAILED'">{{ row['status'].replaceAll('_',' ') }}</span></td><td>{{ row['remarks'] || '—' }}</td><td class="actions"><button class="text-button" (click)="openDelivery(row)">Details</button><button *ngIf="view === 'deliveryManagement'" class="text-button" (click)="editDelivery(row)">Edit</button><button *ngIf="view === 'deliveryManagement' && nextDeliveryStatus(row)" class="text-button" (click)="advanceDelivery(row)">{{ nextDeliveryStatus(row) === 'IN_TRANSIT' ? 'Dispatch' : nextDeliveryStatus(row) === 'DELIVERED' ? 'Mark Delivered' : nextDeliveryStatus(row) === 'COMPLETED' ? 'Complete' : nextDeliveryStatus(row) === 'ASSIGNED' ? 'Assign / Reassign' : nextDeliveryStatus(row) }}</button></td></tr>
+      <tr *ngIf="!loading && !deliveries.length"><td colspan="9" class="empty">No delivery records match this view.</td></tr>
+    </tbody></table></div>
+    <div class="pagination"><span>{{ total }} deliveries</span><div><button class="button secondary" [disabled]="page <= 1 || loading" (click)="movePage(-1)">Previous</button><span>Page {{ page }} of {{ totalPages || 1 }}</span><button class="button secondary" [disabled]="page >= totalPages || loading" (click)="movePage(1)">Next</button></div></div>
+    <article *ngIf="selectedDelivery" class="delivery-detail">
+      <div class="panel-title"><div><h2>{{ selectedDelivery['deliveryNumber'] }}</h2><p class="muted">Linked stock: {{ selectedDelivery['stockEntry']?.['entryNumber'] }} · {{ selectedDelivery['stockEntry']?.['invoiceNumber'] }}</p></div><button class="button secondary" (click)="selectedDelivery = null">Close Details</button></div>
+      <div class="detail-grid"><div><span>Delivery Date</span><strong>{{ selectedDelivery['deliveryDate'] | date:'medium' }}</strong></div><div><span>Status</span><strong>{{ selectedDelivery['status'] }}</strong></div><div><span>Destination</span><strong>{{ selectedDelivery['destination'] }}</strong></div><div><span>Receiver</span><strong>{{ selectedDelivery['receiverName'] }} · {{ selectedDelivery['receiverContact'] || '—' }}</strong></div><div><span>Transport</span><strong>{{ selectedDelivery['transportDetails'] || '—' }}</strong></div><div><span>Tracking Number</span><strong>{{ selectedDelivery['trackingNumber'] || '—' }}</strong></div><div class="wide"><span>Remarks</span><strong>{{ selectedDelivery['remarks'] || '—' }}</strong></div></div>
+      <h3 class="delivery-activity-title">Delivery Activity</h3><div class="activity-row" *ngFor="let activity of deliveryActivities()"><span class="activity-dot"></span><div><strong>{{ activityLabel(activity) }}</strong><p>{{ actorName(activity['performedBy']) }} · {{ activity['createdAt'] | date:'medium' }}</p><small>{{ activity['remarks'] }}</small></div></div><p *ngIf="!deliveryActivities().length" class="empty">No delivery activity recorded yet.</p>
+    </article>
+  </section>
+
+</main>

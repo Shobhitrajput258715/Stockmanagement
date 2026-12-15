@@ -1,0 +1,2731 @@
+{
+  "/logistics/dashboard": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Database-backed order, shipment, delivery and return metrics",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "status",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact status"
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Created date, YYYY-MM-DD (UTC)"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Inclusive created date, YYYY-MM-DD (UTC)"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/logistics/operations": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Inventory and procurement overview",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/logistics/records/{kind}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Paginated, filtered logistics records",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "kind",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "orders",
+              "shipments",
+              "tracking",
+              "deliveries",
+              "returns"
+            ]
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Case-insensitive keyword / ID"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact status"
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Created date, YYYY-MM-DD (UTC)"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Inclusive created date, YYYY-MM-DD (UTC)"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Page, default 1"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Page size, 1\u2013100"
+        },
+        {
+          "name": "orderId",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Filter by original order where applicable"
+        },
+        {
+          "name": "shipmentId",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Filter by shipment where applicable"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "pagination": {
+                    "type": "object",
+                    "properties": {
+                      "total": {
+                        "type": "integer"
+                      },
+                      "page": {
+                        "type": "integer"
+                      },
+                      "limit": {
+                        "type": "integer"
+                      },
+                      "totalPages": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/logistics/records/{kind}/{id}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Record details",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "kind",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "orders",
+              "shipments",
+              "tracking",
+              "deliveries",
+              "returns"
+            ]
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/logistics/deliveries/{id}/pod": {
+    "post": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Confirm delivery and upload private proof (JPEG or PNG, 5 MB each)",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "receiverName": {
+                  "type": "string"
+                },
+                "receiverPhone": {
+                  "type": "string"
+                },
+                "confirmed": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                },
+                "remarks": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "photograph": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "required": [
+                "receiverName",
+                "receiverPhone",
+                "confirmed",
+                "signature",
+                "photograph"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "POD metadata",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/logistics/deliveries/{id}/pod/{kind}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Download protected POD image",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "kind",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "signature",
+              "photograph"
+            ]
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/logistics/returns": {
+    "post": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Create return",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "201": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "shipmentId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "orderItemId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "remarks": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "orderId",
+                "shipmentId",
+                "orderItemId",
+                "quantity",
+                "reason"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/logistics/returns/{id}": {
+    "patch": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Edit pending return",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "remarks": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/logistics/returns/{id}/review": {
+    "patch": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Approve or reject return (manager roles only)",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "APPROVED",
+                    "REJECTED"
+                  ]
+                },
+                "remarks": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/orderCreate": {
+    "post": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Create Order",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "201": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "customerName": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "purchaseOrderNumber": {
+                  "type": "string"
+                },
+                "orderDate": {
+                  "type": "string"
+                },
+                "deliveryTargetDate": {
+                  "type": "string"
+                },
+                "termsAndNotes": {
+                  "type": "string"
+                },
+                "depositAccount": {
+                  "type": "string"
+                },
+                "paymentMode": {
+                  "type": "string"
+                },
+                "paymentReference": {
+                  "type": "string"
+                },
+                "upfrontAdvancePayment": {
+                  "type": "boolean"
+                },
+                "advanceAmount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "unitPrice": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "description",
+                      "quantity",
+                      "unitPrice"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "customerName",
+                "phone",
+                "email",
+                "purchaseOrderNumber",
+                "orderDate",
+                "deliveryTargetDate",
+                "termsAndNotes",
+                "upfrontAdvancePayment",
+                "items"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/updateOrder/{id}": {
+    "patch": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Update Order",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "customerName": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "purchaseOrderNumber": {
+                  "type": "string"
+                },
+                "orderDate": {
+                  "type": "string"
+                },
+                "deliveryTargetDate": {
+                  "type": "string"
+                },
+                "termsAndNotes": {
+                  "type": "string"
+                },
+                "depositAccount": {
+                  "type": "string"
+                },
+                "paymentMode": {
+                  "type": "string"
+                },
+                "paymentReference": {
+                  "type": "string"
+                },
+                "upfrontAdvancePayment": {
+                  "type": "boolean"
+                },
+                "advanceAmount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "unitPrice": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "description",
+                      "quantity",
+                      "unitPrice"
+                    ]
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "CONFIRMED",
+                    "CANCELLED"
+                  ]
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/deleteOrder/{id}": {
+    "delete": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Delete Order",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/fetchOrders": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "List Order records",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/createshipment": {
+    "post": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Create Shipment",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "201": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "carrier": {
+                  "type": "string"
+                },
+                "trackingNumber": {
+                  "type": "string"
+                },
+                "expectedDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "READY",
+                    "DISPATCHED",
+                    "IN_TRANSIT",
+                    "DELAYED",
+                    "DELIVERED",
+                    "CANCELLED"
+                  ]
+                }
+              },
+              "required": [
+                "orderId"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/updateshipment/{id}": {
+    "patch": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Update Shipment",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "carrier": {
+                  "type": "string"
+                },
+                "trackingNumber": {
+                  "type": "string"
+                },
+                "expectedDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "READY",
+                    "DISPATCHED",
+                    "IN_TRANSIT",
+                    "DELAYED",
+                    "DELIVERED",
+                    "CANCELLED"
+                  ]
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/deleteshipment/{id}": {
+    "delete": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Delete Shipment",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/fetchallshipment": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "List Shipment records",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/fetchshipment/{id}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Get Shipment by ID",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/createDelivery": {
+    "post": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Create Delivery",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "201": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "shipmentId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "deliveryPerson": {
+                  "type": "string"
+                },
+                "deliveryPhone": {
+                  "type": "string"
+                },
+                "expectedDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "deliveryAddress": {
+                  "type": "string"
+                },
+                "remarks": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "ASSIGNED",
+                    "OUT_FOR_DELIVERY",
+                    "FAILED",
+                    "DELIVERED"
+                  ]
+                }
+              },
+              "required": [
+                "shipmentId",
+                "deliveryPerson",
+                "deliveryPhone"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/updateDelivery/{id}": {
+    "put": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Update Delivery",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "shipmentId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "deliveryPerson": {
+                  "type": "string"
+                },
+                "deliveryPhone": {
+                  "type": "string"
+                },
+                "expectedDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "deliveryAddress": {
+                  "type": "string"
+                },
+                "remarks": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "ASSIGNED",
+                    "OUT_FOR_DELIVERY",
+                    "FAILED",
+                    "DELIVERED"
+                  ]
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/deleteDelivery/{id}": {
+    "delete": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Delete Delivery",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/fetchDeliveries": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "List Delivery records",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/getDelivery/{id}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Get Delivery by ID",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/createOrderTracking": {
+    "post": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Create Tracking",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "201": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "userId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "orderDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "orderId",
+                "userId",
+                "customer",
+                "orderDate",
+                "amount",
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "/updateOrderTracking/{id}": {
+    "put": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Update Tracking",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "userId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "customer": {
+                  "type": "string"
+                },
+                "orderDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "/deleteOrderTracking/{id}": {
+    "delete": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Delete Tracking",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/fetchOrderTrackings": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "List Tracking records",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/getOrderTracking/{id}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Get Tracking by ID",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/searchOrders": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Search and paginate orders",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "Case-insensitive keyword / ID"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Page, default 1"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Page size, 1\u2013100"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/getDeliveryByShipment/{id}": {
+    "get": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Get delivery by shipment ID",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      }
+    }
+  },
+  "/updateDeliveryStatus/{id}": {
+    "patch": {
+      "tags": [
+        "Logistics"
+      ],
+      "summary": "Change delivery status",
+      "security": [
+        {
+          "cookieAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid input"
+        },
+        "401": {
+          "description": "Authentication required"
+        },
+        "403": {
+          "description": "Forbidden"
+        },
+        "404": {
+          "description": "Not found"
+        },
+        "409": {
+          "description": "Conflict"
+        },
+        "422": {
+          "description": "Validation failed"
+        },
+        "500": {
+          "description": "Internal server error"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "ASSIGNED",
+                    "OUT_FOR_DELIVERY",
+                    "FAILED",
+                    "DELIVERED"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

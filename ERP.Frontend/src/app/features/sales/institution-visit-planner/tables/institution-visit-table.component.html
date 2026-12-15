@@ -1,0 +1,203 @@
+<div class="bg-white border border-gray-200 rounded-xl shadow-sm mt-6 overflow-hidden">
+
+  <!-- Header -->
+
+  <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+
+    <h2 class="text-lg font-semibold">
+
+      Institution Visit Records
+
+    </h2>
+
+    <select [(ngModel)]="selectedType"
+      class="border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700">
+
+      <option value="ALL">
+        All
+      </option>
+
+      <option value="Government">
+        Government
+      </option>
+
+      <option value="Private">
+        Private
+      </option>
+
+      <option value="Others">
+        Others
+      </option>
+
+    </select>
+
+  </div>
+
+  <!-- Table -->
+
+  <div class="overflow-x-auto">
+
+    <div class="max-h-[600px] overflow-y-auto">
+
+      <table class="min-w-max w-full whitespace-nowrap">
+
+        <thead class="bg-gray-100 sticky top-0 z-10">
+
+          <tr class="text-xs uppercase tracking-wide text-gray-600">
+
+            <th class="px-5 py-4 text-left">
+
+              Institution Type
+
+            </th>
+
+            <th class="px-5 py-4 text-left">
+
+              Institution Name
+
+            </th>
+
+            <th class="px-5 py-4 text-left">
+
+              Address
+
+            </th>
+
+            <th class="px-5 py-4 text-left">
+
+              Contact Person
+
+            </th>
+
+            <th class="px-5 py-4 text-left">
+
+              Contact Number
+
+            </th>
+
+            <th class="px-5 py-4 text-left">
+
+              Designation
+
+            </th>
+
+            <th class="px-5 py-4 text-left">
+
+              Planned Visit Date
+
+            </th>
+
+            <th class="px-5 py-4 text-center">
+
+              Action
+
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for (visit of filteredVisits; track visit.id) {
+
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+
+            <td class="px-5 py-4">
+
+              <span class="px-3 py-1 rounded-full text-xs font-semibold" [ngClass]="{
+    'bg-green-100 text-green-700': visit.institution_type.startsWith('GOVT_'),
+    'bg-blue-100 text-blue-700': visit.institution_type.startsWith('PRIVATE_'),
+    'bg-yellow-100 text-yellow-700': visit.institution_type === 'OTHER'
+  }">
+
+                {{ formatInstitutionType(visit.institution_type) }}
+
+              </span>
+            </td>
+
+            <td class="px-5 py-4 font-semibold">
+
+              {{ visit.institution_name }}
+
+            </td>
+
+            <td class="px-5 py-4 max-w-xs truncate">
+
+              {{ visit.address }}
+
+            </td>
+
+            <td class="px-5 py-4">
+
+              {{ visit.contact_person }}
+
+            </td>
+
+            <td class="px-5 py-4">
+
+              {{ visit.contact_number }}
+
+            </td>
+
+            <td class="px-5 py-4">
+
+              {{ visit.designation }}
+
+            </td>
+
+            <td class="px-5 py-4">
+
+              {{ visit.planned_visit_date | date:'dd/MM/yyyy' }}
+
+            </td>
+
+            <td class="px-5 py-4">
+
+              <div class="flex justify-center gap-2">
+
+                <button (click)="editVisit(visit)"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+
+                  Edit
+
+                </button>
+
+                <button (click)="deleteVisit(visit)"
+                  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+
+                  Delete
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+          }
+
+          @empty {
+
+          <tr>
+
+            <td colspan="8" class="py-12 text-center text-gray-500">
+
+              No Institution Visits Found
+
+            </td>
+
+          </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

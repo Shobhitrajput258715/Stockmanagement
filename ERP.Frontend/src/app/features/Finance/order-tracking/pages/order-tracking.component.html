@@ -1,0 +1,271 @@
+<!-- ===================================================== -->
+<!-- ORDER TRACKING -->
+<!-- ===================================================== -->
+
+<div class="min-h-full
+         bg-gray-50
+         p-4
+         md:p-6">
+
+
+    <!-- ================================================= -->
+    <!-- HEADER -->
+    <!-- ================================================= -->
+
+    <app-order-tracking-header (createOrder)="openCreateOrder()">
+    </app-order-tracking-header>
+
+
+
+    <!-- ================================================= -->
+    <!-- CREATE ORDER FORM -->
+    <!-- ================================================= -->
+
+    @if (showCreateOrder) {
+
+    <app-create-order-form (close)="closeCreateOrder()" (save)="onOrderCreated($event)">
+    </app-create-order-form>
+
+    }
+
+
+
+    <!-- ================================================= -->
+    <!-- SUMMARY -->
+    <!-- ================================================= -->
+
+    <div class="mt-5">
+
+        <app-order-summary>
+        </app-order-summary>
+
+    </div>
+
+
+
+    <!-- ================================================= -->
+    <!-- FILTERS -->
+    <!-- ================================================= -->
+
+    <div class="mt-5">
+
+        <app-order-filters (filterChange)="onFilterChange($event)" (viewModeChange)="onViewModeChange($event)">
+        </app-order-filters>
+
+    </div>
+
+
+
+    <!-- ================================================= -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================= -->
+
+    <div class="mt-5
+           grid
+           grid-cols-1
+           gap-5">
+
+
+        <!-- ================================================= -->
+        <!-- ORDER CONTENT -->
+        <!-- ================================================= -->
+
+        <div>
+
+
+            <!-- =============================================== -->
+            <!-- LIST VIEW -->
+            <!-- =============================================== -->
+
+            @if (viewMode === 'LIST') {
+
+            <app-order-list [orders]="filteredOrders" (orderSelected)="onOrderSelected($event)"
+                (payOrder)="onPayOrder($event)" (viewPaymentHistory)="onViewPaymentHistory($event)">
+            </app-order-list>
+
+            }
+
+
+
+            <!-- =============================================== -->
+            <!-- GRID / CARD VIEW -->
+            <!-- =============================================== -->
+
+            @if (viewMode === 'GRID') {
+
+            <div class="space-y-4">
+
+                @for (
+                order of filteredOrders;
+                track order.id
+                ) {
+
+                <app-order-card [order]="order" (orderSelected)="onOrderSelected($event)"
+                    (recordPayment)="onRecordPayment($event)" (viewPaymentHistory)="onViewPaymentHistory($event)"
+                    (deleteOrder)="onDeleteOrder($event)">
+                </app-order-card>
+
+                }
+
+
+                <!-- =========================================== -->
+                <!-- EMPTY STATE -->
+                <!-- =========================================== -->
+
+                @if (filteredOrders.length === 0) {
+
+                <div class="flex
+                     min-h-[220px]
+                     items-center
+                     justify-center
+                     rounded-xl
+                     border
+                     border-dashed
+                     border-gray-300
+                     bg-white">
+
+                    <div class="text-center">
+
+                        <div class="text-3xl
+                         text-gray-300">
+                            📦
+                        </div>
+
+                        <p class="mt-2
+                         text-sm
+                         font-semibold
+                         text-gray-700">
+                            No orders found
+                        </p>
+
+                        <p class="mt-1
+                         text-xs
+                         text-gray-400">
+                            Try changing your search or filters.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                }
+
+            </div>
+
+            }
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+
+
+<!-- ===================================================== -->
+<!-- PAYMENT HISTORY -->
+<!-- ===================================================== -->
+
+@if (showPaymentHistory) {
+
+<div class="fixed
+           inset-0
+           z-50
+           flex
+           items-center
+           justify-center
+           bg-black/40
+           p-4">
+
+    <div class="w-full
+             max-w-2xl
+             rounded-xl
+             bg-white
+             shadow-xl">
+
+        <!-- =============================================== -->
+        <!-- MODAL HEADER -->
+        <!-- =============================================== -->
+
+        <div class="flex
+               items-center
+               justify-between
+               border-b
+               border-gray-200
+               px-5
+               py-4">
+
+            <div>
+
+                <h3 class="text-base
+                   font-semibold
+                   text-gray-800">
+
+                    Payment History
+
+                </h3>
+
+                @if (selectedOrder) {
+
+                <p class="mt-1
+                     text-xs
+                     text-gray-500">
+
+                    {{ selectedOrder.orderNumber }}
+                    ·
+                    {{ selectedOrder.customerName }}
+
+                </p>
+
+                }
+
+            </div>
+
+
+            <button type="button" (click)="closePaymentHistory()" class="rounded-lg
+                 px-3
+                 py-1
+                 text-xl
+                 text-gray-400
+                 hover:bg-gray-100
+                 hover:text-gray-700">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+
+        <!-- =============================================== -->
+        <!-- PAYMENT HISTORY CONTENT -->
+        <!-- =============================================== -->
+
+        <div class="max-h-[500px] overflow-y-auto p-5">
+
+            <app-payment-history [payments]="paymentHistory">
+            </app-payment-history>
+
+        </div>
+
+    </div>
+
+</div>
+
+}
+
+
+
+@if (showRecordPayment && selectedOrder) {
+
+  <app-record-payment-form
+    [order]="selectedOrder"
+    (close)="closeRecordPayment()"
+    (saved)="onPaymentSaved($event)"
+  >
+  </app-record-payment-form>
+
+}

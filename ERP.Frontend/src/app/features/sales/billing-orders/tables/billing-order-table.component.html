@@ -1,0 +1,225 @@
+<div class="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+
+    <div>
+
+      <h2 class="text-lg font-semibold text-gray-800">
+        Billing Orders
+      </h2>
+
+      <p class="mt-1 text-sm text-gray-500">
+        Customer billing records and business information.
+      </p>
+
+    </div>
+
+    <div class="rounded-lg bg-green-100 px-5 py-2 text-sm font-bold text-green-700">
+
+      Total Business :
+      ₹ {{ totalMonthlyBusiness | number }}
+
+    </div>
+
+  </div>
+
+  <div class="overflow-x-auto">
+
+    <div class="max-h-[650px] overflow-y-auto">
+
+      <table class="min-w-[2200px] w-full">
+
+        <thead class="sticky top-0 bg-gray-100">
+
+          <tr class="text-xs font-semibold uppercase tracking-wide text-gray-600">
+
+            <th class="px-4 py-3 text-left">Date</th>
+
+            <th class="px-4 py-3 text-left">Project</th>
+
+            <th class="px-4 py-3 text-left">Customer</th>
+
+            <th class="px-4 py-3 text-left">PO Contact</th>
+
+            <th class="px-4 py-3 text-left">Billing Contact</th>
+
+            <th class="px-4 py-3 text-left">Invoice Recipient</th>
+
+            <th class="px-4 py-3 text-left">Accounts</th>
+
+            <th class="px-4 py-3 text-left">Execution</th>
+
+            <th class="px-4 py-3 text-left">Support</th>
+
+            <th class="px-4 py-3 text-left">Partner</th>
+
+            <th class="px-4 py-3 text-left">Item Details</th>
+
+            <th class="px-4 py-3 text-right">Taxable</th>
+
+            <th class="px-4 py-3 text-right">Business</th>
+
+            <th class="px-4 py-3 text-center">Action</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @for(order of billingOrders; track order.id){
+
+          <tr class="border-b border-gray-100 text-sm hover:bg-gray-50">
+
+            <!-- Date -->
+            <td class="px-4 py-3 whitespace-nowrap">
+              {{ order.date | date:'dd/MM/yyyy' }}
+            </td>
+
+            <!-- Project -->
+            <td class="px-4 py-3 font-medium">
+              {{ order.particulars }}
+            </td>
+
+            <!-- Customer -->
+            <td class="px-4 py-3">
+              {{ order.customer_name }}
+            </td>
+
+            <!-- PO Contact -->
+            <td class="px-4 py-3">
+
+              <div class="font-medium">
+                {{ order.po_contact_name }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.po_contact_email }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.po_contact_phone }}
+              </div>
+
+            </td>
+
+            <!-- Billing Contact -->
+            <td class="px-4 py-3">
+
+              <div class="font-medium">
+                {{ order.billing_contact_name }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.billing_contact_email }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.billing_contact_phone }}
+              </div>
+
+            </td>
+
+            <!-- Invoice Recipient -->
+            <td class="px-4 py-3">
+
+              <div class="font-medium">
+                {{ order.recipient_name }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.recipient_email }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.recipient_phone }}
+              </div>
+
+            </td>
+
+            <!-- Accounts -->
+            <td class="px-4 py-3">
+              {{ order.accounts_phone }}
+            </td>
+
+            <!-- Execution -->
+            <td class="px-4 py-3">
+              {{ order.execution_phone }}
+            </td>
+
+            <!-- Support -->
+            <td class="px-4 py-3">
+              {{ order.support_phone }}
+            </td>
+
+            <!-- Partner -->
+            <td class="px-4 py-3">
+
+              <div class="font-medium">
+                {{ order.support_name }}
+              </div>
+
+              <div class="text-xs text-gray-500">
+                {{ order.support_contact_phone }}
+              </div>
+
+            </td>
+
+            <!-- Item -->
+            <td class="max-w-xs px-4 py-3">
+              {{ order.item_details }}
+            </td>
+
+            <!-- Taxable -->
+            <td class="px-4 py-3 text-right font-semibold text-green-700">
+              ₹ {{ order.taxable_amount | number }}
+            </td>
+
+            <!-- Business -->
+            <td class="px-4 py-3 text-right font-semibold text-blue-700">
+              ₹ {{ order.business_value | number }}
+            </td>
+
+            <!-- Action -->
+            <td class="px-4 py-3 text-center">
+
+              <button
+                (click)="editBilling(order)"
+                class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+
+                Edit
+
+              </button>
+
+            </td>
+
+          </tr>
+
+          }
+
+          @empty {
+
+          <tr>
+
+            <td
+              colspan="14"
+              class="py-10 text-center text-gray-500">
+
+              No Billing Orders Found
+
+            </td>
+
+          </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

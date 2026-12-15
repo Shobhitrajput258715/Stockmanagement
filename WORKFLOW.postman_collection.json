@@ -1,0 +1,36 @@
+{
+  "info": {
+    "name": "Pentagon ERP — Operations to Logistics Stock Workflow",
+    "description": "Requests for the Operations stock entry, handover, Logistics receipt, tracking and delivery APIs. Sign in to the ERP first, then set the access_token cookie value in the collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:4000/api/v1/stock-workflow"},
+    {"key": "access_token", "value": ""},
+    {"key": "entryId", "value": "1"},
+    {"key": "deliveryId", "value": "1"}
+  ],
+  "item": [
+    {"name": "Operations", "item": [
+      {"name": "Operations Dashboard", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/operations/dashboard"}},
+      {"name": "Create Stock Entry", "request": {"method": "POST", "header": [], "body": {"mode": "formdata", "formdata": [{"key": "invoiceNumber", "value": "INV-2026-1001", "type": "text"}, {"key": "invoiceDate", "value": "2026-12-08", "type": "text"}, {"key": "supplierName", "value": "Example Supplier", "type": "text"}, {"key": "itemName", "value": "Display Unit", "type": "text"}, {"key": "quantity", "value": "4", "type": "text"}, {"key": "unit", "value": "pcs", "type": "text"}, {"key": "warehouse", "value": "Main Warehouse", "type": "text"}, {"key": "invoice", "type": "file", "src": ""}]}, "url": "{{baseUrl}}/entries"}},
+      {"name": "Search Stock Entries", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/entries?search=INV-2026-1001&page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["entries"], "query": [{"key": "search", "value": "INV-2026-1001"}, {"key": "page", "value": "1"}, {"key": "limit", "value": "20"}]}}},
+      {"name": "Get Stock Entry", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/entries/{{entryId}}"}},
+      {"name": "Update Pending Stock Entry", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"remarks\":\"Verified for transfer\"}"}, "url": "{{baseUrl}}/entries/{{entryId}}"}},
+      {"name": "Send Stock to Logistics", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"remarks\":\"Handover confirmed\"}"}, "url": "{{baseUrl}}/entries/{{entryId}}/send"}},
+      {"name": "View Invoice", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/entries/{{entryId}}/invoice"}}
+    ]},
+    {"name": "Logistics", "item": [
+      {"name": "Logistics Dashboard", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/logistics/dashboard"}},
+      {"name": "Incoming Stock", "request": {"method": "GET", "header": [], "url": {"raw": "{{baseUrl}}/entries?status=SENT_TO_LOGISTICS&page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["entries"], "query": [{"key": "status", "value": "SENT_TO_LOGISTICS"}, {"key": "page", "value": "1"}, {"key": "limit", "value": "20"}]}}},
+      {"name": "Accept Stock", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"remarks\":\"Quantity verified\"}"}, "url": "{{baseUrl}}/entries/{{entryId}}/accept"}},
+      {"name": "Reject Stock", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"reason\":\"Invoice quantity does not match stock\"}"}, "url": "{{baseUrl}}/entries/{{entryId}}/reject"}},
+      {"name": "Add Tracking Update", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"status\":\"PROCESSING\",\"location\":\"Receiving Bay\",\"remarks\":\"Inspection started\"}"}, "url": "{{baseUrl}}/entries/{{entryId}}/tracking"}},
+      {"name": "List Deliveries", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/deliveries?page=1&limit=20"}},
+      {"name": "Create Delivery", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"stockEntryId\":{{entryId}},\"deliveryDate\":\"2026-12-10\",\"destination\":\"Customer site\",\"receiverName\":\"Receiving contact\",\"receiverContact\":\"+1 555 010 0000\",\"transportDetails\":\"Truck 12\",\"trackingNumber\":\"TRK-1001\",\"remarks\":\"Handle with care\"}"}, "url": "{{baseUrl}}/deliveries"}},
+      {"name": "Update Delivery Status", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"status\":\"ASSIGNED\"}"}, "url": "{{baseUrl}}/deliveries/{{deliveryId}}"}},
+      {"name": "Delivery History", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/deliveries?status=DELIVERED,COMPLETED,FAILED&page=1&limit=20"}}
+    ]}
+  ],
+  "auth": {"type": "apikey", "apikey": [{"key": "key", "value": "access_token", "type": "string"}, {"key": "value", "value": "{{access_token}}", "type": "string"}, {"key": "in", "value": "cookie", "type": "string"}]}
+}

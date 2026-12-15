@@ -1,0 +1,752 @@
+
+<div class="bg-white border border-gray-200 rounded-xl shadow-sm mt-6 overflow-hidden w-full">
+
+    <div
+        class="px-5 py-4 border-b border-gray-200 flex flex-col gap-4
+               lg:flex-row lg:items-center lg:justify-between"
+    >
+
+        <div>
+            <h2 class="text-lg font-semibold text-gray-900">
+                Physical Meeting Records
+            </h2>
+
+            <p class="mt-1 text-sm text-gray-500">
+                Sales visit and physical meeting activity records
+            </p>
+        </div>
+
+        <div class="flex items-center gap-1 rounded-lg bg-gray-100 p-1">
+
+            <button
+                type="button"
+                (click)="setFilter('ALL')"
+                class="rounded-md px-4 py-2 text-xs font-semibold transition"
+                [class.bg-white]="activeFilter === 'ALL'"
+                [class.text-gray-900]="activeFilter === 'ALL'"
+                [class.shadow-sm]="activeFilter === 'ALL'"
+                [class.text-gray-500]="activeFilter !== 'ALL'"
+            >
+                All
+            </button>
+
+            <button
+                type="button"
+                (click)="setFilter('APPROVED')"
+                class="rounded-md px-4 py-2 text-xs font-semibold transition"
+                [class.bg-white]="activeFilter === 'APPROVED'"
+                [class.text-emerald-700]="activeFilter === 'APPROVED'"
+                [class.shadow-sm]="activeFilter === 'APPROVED'"
+                [class.text-gray-500]="activeFilter !== 'APPROVED'"
+            >
+                Approved
+            </button>
+
+            <button
+                type="button"
+                (click)="setFilter('REJECTED')"
+                class="rounded-md px-4 py-2 text-xs font-semibold transition"
+                [class.bg-white]="activeFilter === 'REJECTED'"
+                [class.text-red-700]="activeFilter === 'REJECTED'"
+                [class.shadow-sm]="activeFilter === 'REJECTED'"
+                [class.text-gray-500]="activeFilter !== 'REJECTED'"
+            >
+                Rejected
+            </button>
+
+        </div>
+    </div>
+
+
+    <div class="overflow-x-auto">
+
+        <div class="max-h-112.5 overflow-y-auto">
+
+            <table class="min-w-max w-full whitespace-nowrap">
+
+                <thead class="bg-gray-100 sticky top-0 z-10">
+
+                    <tr class="text-xs uppercase tracking-wide text-gray-600">
+
+                        <th class="px-5 py-4 text-left">
+                            Employee Name
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Visit Date
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Activity Type
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Client Name
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            City
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Client Type
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Lead Priority
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Current Status
+                        </th>
+
+                        <th class="px-5 py-4 text-left">
+                            Expected Business Value
+                        </th>
+
+                        <th class="px-5 py-4 text-center">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (visit of filteredSalesVisits; track visit.id) {
+
+                    <tr
+                        class="border-b border-gray-100
+                               hover:bg-blue-50 transition"
+                    >
+
+                        <td class="px-5 py-4 font-semibold text-gray-800">
+                            {{ visit.executive_name || '-' }}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {{
+                                visit.visit_date
+                                    ? (visit.visit_date | date:'dd/MM/yyyy')
+                                    : '-'
+                            }}
+                        </td>
+
+                        <td class="px-5 py-4">
+
+                            <span
+                                class="px-2 py-1 rounded-full text-xs
+                                       font-medium bg-blue-100 text-blue-700"
+                            >
+                                {{ visit.activity_type || '-' }}
+                            </span>
+
+                        </td>
+
+                        <td class="px-5 py-4 font-medium text-gray-800">
+                            {{ visit.customer_name || '-' }}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            {{ visit.city || '-' }}
+                        </td>
+
+                        <td class="px-5 py-4">
+
+                            <span
+                                class="px-2 py-1 rounded-full text-xs
+                                       font-medium"
+                                [ngClass]="{
+                                    'bg-green-100 text-green-700':
+                                        visit.client_type === 'NEW',
+
+                                    'bg-purple-100 text-purple-700':
+                                        visit.client_type === 'EXISTING'
+                                }"
+                            >
+                                {{ visit.client_type || '-' }}
+                            </span>
+
+                        </td>
+
+                        <td class="px-5 py-4">
+
+                            <span
+                                class="px-2 py-1 rounded-full text-xs
+                                       font-semibold"
+                                [ngClass]="{
+                                    'bg-red-100 text-red-700':
+                                        visit.lead_priority === 'HOT',
+
+                                    'bg-orange-100 text-orange-700':
+                                        visit.lead_priority === 'WARM',
+
+                                    'bg-gray-100 text-gray-700':
+                                        visit.lead_priority === 'COLD'
+                                }"
+                            >
+                                {{ visit.lead_priority || '-' }}
+                            </span>
+
+                        </td>
+
+                        <td class="px-5 py-4">
+
+                            <span
+                                class="px-2 py-1 rounded-full text-xs
+                                       font-semibold"
+                                [ngClass]="{
+                                    'bg-emerald-100 text-emerald-700':
+                                        visit.status === 'APPROVED',
+
+                                    'bg-red-100 text-red-700':
+                                        visit.status === 'REJECTED',
+
+                                    'bg-green-100 text-green-700':
+                                        visit.current_status === 'INTERESTED' ||
+                                        visit.current_status === 'ORDER_CLOSED',
+
+                                    'bg-blue-100 text-blue-700':
+                                        visit.current_status === 'PROPOSAL_SENT',
+
+                                    'bg-yellow-100 text-yellow-700':
+                                        visit.current_status === 'PROPOSAL_FOLLOW_UP' ||
+                                        visit.current_status === 'FUTURE_OPPORTUNITY',
+
+                                    'bg-purple-100 text-purple-700':
+                                        visit.current_status === 'NEGOTIATION'
+                                }"
+                            >
+
+                                @if (visit.status === 'APPROVED') {
+                                    APPROVED
+                                } @else if (visit.status === 'REJECTED') {
+                                    REJECTED
+                                } @else {
+                                    {{ visit.current_status || '-' }}
+                                }
+
+                            </span>
+
+                        </td>
+
+                        <td class="px-5 py-4 font-medium">
+                            ₹{{ visit.expected_business_value || 0 }}
+                        </td>
+
+                        <td class="px-5 py-4">
+
+                            <div
+                                class="flex items-center
+                                       justify-center gap-2"
+                            >
+
+                                @if (visit.status === 'APPROVED') {
+
+                                    <button
+                                        type="button"
+                                        (click)="addCall(visit)"
+                                        class="rounded-lg
+                                               bg-green-600
+                                               px-3 py-2
+                                               text-sm text-white
+                                               hover:bg-green-700
+                                               transition"
+                                    >
+                                        ☎ Add Call
+                                    </button>
+
+                                }
+
+                                <button
+                                    type="button"
+                                    (click)="viewDetails(visit)"
+                                    class="rounded-lg
+                                           bg-blue-600
+                                           px-3 py-2
+                                           text-sm text-white
+                                           hover:bg-blue-700
+                                           transition"
+                                >
+                                    👁 View
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                    @empty {
+
+                    <tr>
+
+                        <td
+                            [attr.colspan]="10"
+                            class="py-12 text-center text-gray-500"
+                        >
+
+                            <div
+                                class="flex flex-col
+                                       items-center
+                                       justify-center"
+                            >
+
+                                <span class="text-3xl mb-2">
+                                    📋
+                                </span>
+
+                                <p class="font-medium text-gray-600">
+
+                                    @if (activeFilter === 'APPROVED') {
+
+                                        No Approved Physical Meetings Found
+
+                                    } @else if (activeFilter === 'REJECTED') {
+
+                                        No Rejected Physical Meetings Found
+
+                                    } @else {
+
+                                        No Physical Meeting Found
+
+                                    }
+
+                                </p>
+
+                                <p class="text-sm text-gray-400 mt-1">
+
+                                    @if (activeFilter === 'APPROVED') {
+
+                                        There are no approved physical meeting records available.
+
+                                    } @else if (activeFilter === 'REJECTED') {
+
+                                        There are no rejected physical meeting records available.
+
+                                    } @else {
+
+                                        There are no physical meeting records available.
+
+                                    }
+
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@if (showCallModal && selectedVisit) {
+
+<div
+    class="fixed inset-0 z-50
+           flex items-center justify-center
+           bg-black/50 p-4"
+>
+
+    <div
+        class="w-full max-w-4xl
+               max-h-[92vh]
+               overflow-y-auto
+               rounded-2xl
+               bg-white
+               shadow-2xl"
+    >
+
+        <app-call-discussion-form
+            [lead]="selectedVisit"
+            [sourceType]="'PHYSICAL_MEETING'"
+            (close)="closeCallModal()"
+            (saved)="onUpdated()"
+        >
+        </app-call-discussion-form>
+
+    </div>
+
+</div>
+
+}
+
+
+@if (showViewModal && selectedViewVisit) {
+
+<div
+    class="fixed inset-0 z-50
+           flex items-center justify-center
+           bg-black/50 p-4"
+>
+
+    <div
+        class="w-full max-w-5xl
+               max-h-[92vh]
+               overflow-y-auto
+               rounded-2xl
+               bg-white
+               shadow-2xl"
+    >
+
+        <div
+            class="sticky top-0 z-10
+                   flex items-center justify-between
+                   border-b border-gray-200
+                   bg-white
+                   px-6 py-4"
+        >
+
+            <div>
+
+                <h2 class="text-xl font-semibold text-gray-900">
+                    Physical Meeting Details
+                </h2>
+
+                <p class="mt-1 text-sm text-gray-500">
+                    Complete sales visit information
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                (click)="closeViewModal()"
+                class="flex h-9 w-9 items-center
+                       justify-center rounded-lg
+                       text-gray-500
+                       hover:bg-gray-100
+                       hover:text-gray-800"
+            >
+                ✕
+            </button>
+
+        </div>
+
+
+        <div class="p-6">
+
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Employee Name
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.executive_name || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Reporting Location
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.reporting_location || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Visit Date
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{
+                            selectedViewVisit.visit_date
+                                ? (selectedViewVisit.visit_date | date:'dd/MM/yyyy')
+                                : '-'
+                        }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Activity Type
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.activity_type || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Client Name
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.customer_name || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Contact Person
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.contact_person || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Contact Number
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.contact_number || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        City
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.city || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Client Type
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.client_type || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Lead Priority
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.lead_priority || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Current Status
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+
+                        @if (selectedViewVisit.status === 'APPROVED') {
+
+                            APPROVED
+
+                        } @else if (selectedViewVisit.status === 'REJECTED') {
+
+                            REJECTED
+
+                        } @else {
+
+                            {{ selectedViewVisit.current_status || '-' }}
+
+                        }
+
+                    </p>
+
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Expected Business Value
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        ₹{{ selectedViewVisit.expected_business_value || 0 }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Proposal Sent
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.proposal_sent || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Order Closed
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.order_closed || '-' }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Expected Closure Date
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{
+                            selectedViewVisit.expected_closure_date
+                                ? (selectedViewVisit.expected_closure_date | date:'dd/MM/yyyy')
+                                : '-'
+                        }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Next Follow-up Date
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{
+                            selectedViewVisit.next_followup_date
+                                ? (selectedViewVisit.next_followup_date | date:'dd/MM/yyyy')
+                                : '-'
+                        }}
+                    </p>
+                </div>
+
+
+                <div>
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Management Support
+                    </p>
+
+                    <p class="mt-1 font-medium text-gray-900">
+                        {{ selectedViewVisit.management_support_required || '-' }}
+                    </p>
+                </div>
+
+
+                <div class="md:col-span-2 lg:col-span-3">
+
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Discussion Summary
+                    </p>
+
+                    <div
+                        class="mt-2 rounded-lg
+                               bg-gray-50
+                               border border-gray-200
+                               p-4 text-sm text-gray-700
+                               whitespace-pre-wrap"
+                    >
+                        {{ selectedViewVisit.discussion_summary || '-' }}
+                    </div>
+
+                </div>
+
+
+                <div class="md:col-span-2 lg:col-span-3">
+
+                    <p class="text-xs font-medium uppercase text-gray-500">
+                        Additional Remarks
+                    </p>
+
+                    <div
+                        class="mt-2 rounded-lg
+                               bg-gray-50
+                               border border-gray-200
+                               p-4 text-sm text-gray-700
+                               whitespace-pre-wrap"
+                    >
+                        {{ selectedViewVisit.additional_remarks || '-' }}
+                    </div>
+
+                </div>
+
+
+                @if (selectedViewVisit.status === 'REJECTED') {
+
+                    <div class="md:col-span-2 lg:col-span-3">
+
+                        <p class="text-xs font-medium uppercase text-gray-500">
+                            Rejection Reason
+                        </p>
+
+                        <div
+                            class="mt-2 rounded-lg
+                                   bg-red-50
+                                   border border-red-200
+                                   p-4 text-sm text-red-700
+                                   whitespace-pre-wrap"
+                        >
+                            {{ selectedViewVisit.reason || '-' }}
+                        </div>
+
+                    </div>
+
+                }
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="flex justify-end
+                   border-t border-gray-200
+                   bg-gray-50
+                   px-6 py-4"
+        >
+
+            <button
+                type="button"
+                (click)="closeViewModal()"
+                class="rounded-lg
+                       bg-gray-800
+                       px-5 py-2.5
+                       text-sm font-medium
+                       text-white
+                       hover:bg-gray-900
+                       transition"
+            >
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+}
+

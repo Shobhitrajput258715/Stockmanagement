@@ -1,0 +1,179 @@
+<div class="rounded-xl border border-gray-200 bg-white shadow-sm">
+
+  <!-- Tabs -->
+
+  <div class="border-b border-gray-200 px-5 py-4">
+
+    <div class="inline-flex rounded-lg border border-gray-200 bg-slate-100 p-1">
+
+      <button (click)="changeTab('ALL')" class="rounded-md px-4 py-1.5 text-xs font-semibold transition"
+        [class.bg-red-800]="selectedTab() === 'ALL'" [class.text-white]="selectedTab() === 'ALL'">
+
+        All Claims
+
+      </button>
+
+      <button (click)="changeTab('PENDING')" class="rounded-md px-4 py-1.5 text-xs font-semibold transition"
+        [class.bg-red-800]="selectedTab() === 'PENDING'" [class.text-white]="selectedTab() === 'PENDING'">
+
+        Pending
+
+      </button>
+
+      <button (click)="changeTab('APPROVED')" class="rounded-md px-4 py-1.5 text-xs font-semibold transition"
+        [class.bg-red-800]="selectedTab() === 'APPROVED'" [class.text-white]="selectedTab() === 'APPROVED'">
+
+        Approved
+
+      </button>
+
+      <button (click)="changeTab('REJECTED')" class="rounded-md px-4 py-1.5 text-xs font-semibold transition"
+        [class.bg-red-800]="selectedTab() === 'REJECTED'" [class.text-white]="selectedTab() === 'REJECTED'">
+
+        Rejected
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Table -->
+
+  <div class="overflow-x-auto">
+
+    <table class="min-w-full">
+
+      <thead class="border-b border-gray-200 bg-slate-50">
+
+        <tr class="text-left text-[11px] uppercase tracking-wider text-slate-500">
+
+          <th class="px-5 py-3">Claim ID</th>
+
+          <th class="px-5 py-3">Employee</th>
+
+          <th class="px-5 py-3">Category</th>
+
+          <th class="px-5 py-3">Description</th>
+
+          <th class="px-5 py-3">Date</th>
+
+          <th class="px-5 py-3">Status</th>
+
+          <th class="px-5 py-3">Amount</th>
+
+          <th class="px-5 py-3 text-center">Workflow</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @for (claim of filteredClaims(); track claim.claimId) {
+
+        <tr class="border-b border-gray-100 hover:bg-slate-50">
+
+          <td class="px-5 py-4 text-xs font-semibold text-red-700">
+
+            {{ claim.claimId }}
+
+          </td>
+
+          <td class="px-5 py-4 text-sm font-medium">
+
+            {{ claim.employee }}
+
+          </td>
+
+          <td class="px-5 py-4">
+
+            <span class="rounded bg-slate-100 px-2 py-1 text-[10px]">
+
+              {{ claim.category }}
+
+            </span>
+
+          </td>
+
+          <td class="px-5 py-4 text-sm italic text-slate-500">
+
+            {{ claim.description }}
+
+          </td>
+
+          <td class="px-5 py-4 text-sm">
+
+            {{ claim.date }}
+
+          </td>
+
+          <td class="px-5 py-4">
+
+            <span class="rounded-full px-2 py-1 text-[10px] font-bold" [ngClass]="{
+
+                  'bg-green-100 text-green-700': claim.status==='APPROVED',
+
+                  'bg-yellow-100 text-yellow-700': claim.status==='PENDING',
+
+                  'bg-red-100 text-red-700': claim.status==='REJECTED'
+
+                }">
+
+              {{ claim.status }}
+
+            </span>
+
+          </td>
+
+          <td class="px-5 py-4 text-sm font-semibold">
+
+            ₹{{ claim.amount | number }}
+
+          </td>
+
+          <td class="px-5 py-4 text-center">
+
+            @if (claim.workflow === 'Waiting Approval') {
+
+            <div class="flex justify-center gap-2">
+
+              <button (click)="approveClaim(claim)"
+                class="rounded border border-green-300 bg-green-50 px-3 py-1 text-[10px] font-bold text-green-700 transition hover:bg-green-100">
+
+                APPROVE
+
+              </button>
+
+              <button (click)="rejectClaim(claim)"
+                class="rounded border border-red-300 bg-red-50 px-3 py-1 text-[10px] font-bold text-red-700 transition hover:bg-red-100">
+
+                REJECT
+
+              </button>
+
+            </div>
+
+            } @else {
+
+            <span class="rounded-full bg-blue-100 px-3 py-1 text-[11px] font-semibold text-blue-700">
+
+              {{ claim.workflow }}
+
+            </span>
+
+            }
+
+          </td>
+
+        </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

@@ -1,0 +1,54 @@
+<div class="space-y-8">
+
+  <app-employee-master-header>
+</app-employee-master-header>
+
+   <app-onboarding-employee-list
+  [employees]="employeeOnboardService.employees()"
+  (selectEmployee)="selectOnboardingEmployee($event)">
+</app-onboarding-employee-list>
+
+  <div class="my-2">
+
+   <app-employee-filters
+  (departmentChange)="filterDepartment = $event; applyFilters()"
+  (statusChange)="filterStatus = $event; applyFilters()">
+</app-employee-filters>
+
+
+  </div>
+
+ 
+
+  <div class="rounded-xl border border-gray-200 bg-white p-5">
+
+ <app-employee-list
+  [employees]="filteredEmployees"
+  (viewProfile)="openProfile($event)">
+</app-employee-list>
+
+  </div>
+
+</div>
+
+@if(showForm()){
+
+  <app-add-employee-form
+    [onboardingEmployee]="selectedOnboardingEmployee"
+    (close)="closeForm()"
+    (save)="addEmployee($event)">
+  </app-add-employee-form>
+
+}
+
+@if(showProfile()){
+
+<app-employee-profile-drawer
+
+  [employee]="selectedEmployee!"
+
+  (close)="closeProfile()">
+
+</app-employee-profile-drawer>
+
+}

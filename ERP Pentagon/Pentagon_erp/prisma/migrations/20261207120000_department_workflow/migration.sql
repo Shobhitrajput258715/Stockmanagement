@@ -1,0 +1,12 @@
+ALTER TABLE "orders" ADD COLUMN "workflowStage" TEXT NOT NULL DEFAULT 'DRAFT';
+UPDATE "orders" SET "workflowStage" = 'LEGACY' WHERE "status" <> 'PENDING' OR EXISTS (SELECT 1 FROM "Shipment" s WHERE s."orderId" = "orders".id);
+CREATE INDEX "orders_workflowStage_idx" ON "orders"("workflowStage");
+CREATE TABLE "OrderWorkflowEvent" ("id" SERIAL PRIMARY KEY,"orderId" INTEGER NOT NULL REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE,"actorId" INTEGER NOT NULL,"action" TEXT NOT NULL,"fromStage" TEXT NOT NULL,"toStage" TEXT NOT NULL,"note" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "OrderWorkflowEvent_orderId_id_idx" ON "OrderWorkflowEvent"("orderId","id");
+CREATE TABLE "OrderAllocation" ("id" SERIAL PRIMARY KEY,"orderId" INTEGER NOT NULL REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE,"orderItemId" INTEGER NOT NULL UNIQUE REFERENCES "order_items"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"productId" INTEGER NOT NULL REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"quantity" INTEGER NOT NULL CHECK ("quantity">0),"status" TEXT NOT NULL DEFAULT 'RESERVED');
+CREATE INDEX "OrderAllocation_orderId_idx" ON "OrderAllocation"("orderId");
+CREATE INDEX "OrderAllocation_productId_idx" ON "OrderAllocation"("productId");
+CREATE TABLE "WorkflowProcurement" ("id" SERIAL PRIMARY KEY,"orderId" INTEGER NOT NULL REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE,"productId" INTEGER NOT NULL REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE,"quantity" INTEGER NOT NULL CHECK ("quantity">0),"requestedById" INTEGER NOT NULL,"reviewedById" INTEGER,"status" TEXT NOT NULL DEFAULT 'PENDING',"note" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX "WorkflowProcurement_orderId_status_idx" ON "WorkflowProcurement"("orderId","status");
+CREATE TABLE "CustomerTrackingAccess" ("orderId" INTEGER PRIMARY KEY REFERENCES "orders"("id") ON DELETE CASCADE ON UPDATE CASCADE,"tokenHash" TEXT NOT NULL UNIQUE,"expiresAt" TIMESTAMP(3) NOT NULL,"acknowledgedAt" TIMESTAMP(3));
+ALTER TABLE "LogisticsReturn" ADD COLUMN "receivedAt" TIMESTAMP(3), ADD COLUMN "receivedById" INTEGER, ADD COLUMN "restockedQuantity" INTEGER NOT NULL DEFAULT 0, ADD COLUMN "refundAmount" DECIMAL(12,2), ADD COLUMN "refundReference" TEXT, ADD COLUMN "refundRecordedAt" TIMESTAMP(3), ADD COLUMN "refundRecordedById" INTEGER;
