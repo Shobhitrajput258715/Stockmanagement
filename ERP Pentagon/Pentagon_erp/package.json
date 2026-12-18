@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-     "build": "npx prisma generate",
+    "build": "npx prisma generate",
     "test:logistics": "node --experimental-test-module-mocks --test tests/logistics.test.js",
     "test:workflow": "node --experimental-test-module-mocks --test tests/workflow.test.js",
     "test:stock-workflow": "node --experimental-test-module-mocks --test tests/stockWorkflow.test.js"
@@ -35,7 +35,7 @@
     "nodemailer": "^8.0.10",
     "pdfkit": "^0.18.0",
     "pg": "^8.21.0",
-    "prisma": "^6.19.3",
+    "prisma": "6.19.3",
     "redis": "^6.0.0",
     "soap": "^1.9.3",
     "streamifier": "^0.1.1",

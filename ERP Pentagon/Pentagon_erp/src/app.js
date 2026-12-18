@@ -57,7 +57,7 @@ const frontendPath = path.resolve(
 );
 
 app.use(express.static(frontendPath));
-const allowedOrigins=process.env.CORS_ORIGINS?.split(',').map(x=>x.trim()).filter(Boolean) || ["http://localhost:4200","http://localhost:4000","https://pentagon-erp.vercel.app","https://pentagontech.in","https://pentagon-erp.onrender.com"];
+const allowedOrigins=process.env.CORS_ORIGINS?.split(',').map(x=>x.trim()).filter(Boolean) || ["http://localhost:4200","http://localhost:4000","https://pentagon-erp.vercel.app","https://pentagontech.in","https://stockmanagement-068h.onrender.com"];
 app.use((req,res,next)=>{
   if(!['GET','HEAD','OPTIONS'].includes(req.method)&&req.headers.origin&&!allowedOrigins.includes(req.headers.origin))return res.status(403).json({success:false,message:'Origin not allowed'});
   next();
