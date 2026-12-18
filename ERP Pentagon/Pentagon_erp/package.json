@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "build":"npm run build",
+     "build": "npx prisma generate",
     "test:logistics": "node --experimental-test-module-mocks --test tests/logistics.test.js",
     "test:workflow": "node --experimental-test-module-mocks --test tests/workflow.test.js",
     "test:stock-workflow": "node --experimental-test-module-mocks --test tests/stockWorkflow.test.js"
