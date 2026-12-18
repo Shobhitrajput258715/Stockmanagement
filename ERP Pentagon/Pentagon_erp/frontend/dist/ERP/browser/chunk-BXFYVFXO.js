@@ -1,0 +1,1 @@
+import{d as a}from"./chunk-U6TSL4CU.js";import{N as r,la as o}from"./chunk-XM663X5Y.js";var c=class t extends a{getBankAccounts(){return this.http.get(`${this.API_URL}/filterChartAccount`)}static \u0275fac=(()=>{let e;return function(i){return(e||(e=o(t)))(i||t)}})();static \u0275prov=r({token:t,factory:t.\u0275fac,providedIn:"root"})};export{c as a};

@@ -1,5 +1,7 @@
 import express from "express";
 import helmet from "helmet";
+import path from "path"
+import { fileURLToPath } from "url";
 import cookieParser from "cookie-parser";
 import { errorMiddleware } from "./middleware/error.middleware.js";
 import compression from "compression";
@@ -46,6 +48,15 @@ import stockWorkflowRoute from "./routes/stockWorkflow.route.js";
 const app = express();
 
 app.use(express.json());
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const frontendPath = path.resolve(
+  __dirname,
+  "../frontend/dist/ERP/browser"
+);
+
+app.use(express.static(frontendPath));
 const allowedOrigins=process.env.CORS_ORIGINS?.split(',').map(x=>x.trim()).filter(Boolean) || ["http://localhost:4200","http://localhost:4000","https://pentagon-erp.vercel.app","https://pentagontech.in","https://pentagon-erp.onrender.com"];
 app.use((req,res,next)=>{
   if(!['GET','HEAD','OPTIONS'].includes(req.method)&&req.headers.origin&&!allowedOrigins.includes(req.headers.origin))return res.status(403).json({success:false,message:'Origin not allowed'});
@@ -110,5 +121,22 @@ app.use("/api/v1/logistics", logisticsRoute);
 app.use("/api/v1/stock-workflow", stockWorkflowRoute);
 app.use("/api/v1/customer", customerTrackingRoute);
 app.get("/health", (_req,res)=>res.json({status:"ok"}));
+
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return next();
+  }
+
+  if (req.path.startsWith("/api/") || req.path === "/health") {
+    return next();
+  }
+
+  res.sendFile(
+    path.join(frontendPath, "index.html"),
+    (err) => {
+      if (err) next(err);
+    }
+  );
+});
 app.use(errorMiddleware);
 export default app;
