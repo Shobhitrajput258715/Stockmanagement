@@ -17,9 +17,26 @@ import {
 const ok = (res, data, status = 200) =>
   res.status(status).json({ success: true, data });
 
-export const operationsDashboard = asyncHandler(async (_req, res) =>
-  ok(res, await service.operationsDashboard()),
-);
+// export const operationsDashboard = asyncHandler(async (_req, res) =>
+  
+//   ok(res, await service.operationsDashboard()),
+// );
+export const operationsDashboard = asyncHandler(async (_req, res) => {
+  try {
+    const data = await service.operationsDashboard();
+
+    console.log("Operations Dashboard Data:", data);
+
+    return ok(res, data);
+
+  } catch (error) {
+    console.error("❌ Operations Dashboard Error:", error);
+    console.error("Error Message:", error.message);
+    console.error("Error Stack:", error.stack);
+
+    throw error;
+  }
+});
 export const logisticsDashboard = asyncHandler(async (_req, res) =>
   ok(res, await service.logisticsDashboard()),
 );

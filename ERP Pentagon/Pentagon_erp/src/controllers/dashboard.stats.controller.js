@@ -11,12 +11,12 @@ const fetchDashboardStatsController = asyncHandler(async (req, res) => {
   const currentUser = req.user;
   const stats = await fetchDashboardStats(currentUser);
 
-  await createAuditLog({
-    userId: req.user.id,
-    action: "GET",
-    module: "DASHBOARD_STATS",
-    activity: "Dashboard stats fetched successfully",
-  });
+  // await createAuditLog({
+  //   userId: req.user.id,
+  //   action: "GET",
+  //   module: "DASHBOARD_STATS",
+  //   activity: "Dashboard stats fetched successfully",
+  // });
 
   return res.status(STATUS_CODE.SUCCESS).json({
     success: true,
@@ -28,12 +28,12 @@ const fetchDashboardStatsController = asyncHandler(async (req, res) => {
 const fetchClientAccountCRMStatsController = asyncHandler(async (req, res) => {
   const stats = await fetchClientAccountCRMStats();
 
-  await createAuditLog({
-    userId: req.user.id,
-    action: "GET",
-    module: "DASHBOARD_STATS",
-    activity: "Client account CRM stats fetched successfully",
-  });
+  // await createAuditLog({
+  //   userId: req.user.id,
+  //   action: "GET",
+  //   module: "DASHBOARD_STATS",
+  //   activity: "Client account CRM stats fetched successfully",
+  // });
 
   return res.status(STATUS_CODE.SUCCESS).json({
     success: true,
@@ -45,12 +45,12 @@ const fetchClientAccountCRMStatsController = asyncHandler(async (req, res) => {
 const getApprovedLeaveStatsController = asyncHandler(async (req, res) => {
   const stats = await getApprovedLeaveStatsService();
 
-  await createAuditLog({
-    userId: req.user.id,
-    action: "GET",
-    module: "DASHBOARD_STATS",
-    activity: "Leave & Employee stats fetched successfully",
-  });
+  // await createAuditLog({
+  //   userId: req.user.id,
+  //   action: "GET",
+  //   module: "DASHBOARD_STATS",
+  //   activity: "Leave & Employee stats fetched successfully",
+  // });
 
   return res.status(STATUS_CODE.SUCCESS).json({
     success: true,

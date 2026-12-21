@@ -125,10 +125,13 @@ export async function listEntries(q) {
       ...(/^\d+$/.test(q.search) && Number(q.search) <= 2147483647 ? [{ id: Number(q.search) }] : []),
     ];
   }
+ 
+  
   const [data, total] = await prisma.$transaction([
     prisma.stockEntry.findMany({ where, orderBy: { [q.sortBy]: q.sortOrder }, skip: (q.page - 1) * q.limit, take: q.limit, include: entryListInclude }),
     prisma.stockEntry.count({ where }),
   ]);
+  
   return paginationResult(data, total, q);
 }
 
@@ -206,6 +209,8 @@ export async function sendToLogistics(id, remarks, userId) {
 }
 
 export async function receiveStock(id, decision, remarks, userId) {
+  console.log("here");
+  
   return prisma.$transaction(async tx => {
     const old = await loadEntry(tx, id, entryListInclude);
     if (old.status !== 'SENT_TO_LOGISTICS') throw new ConflictError('Only stock sent by Operations can be accepted or rejected');
@@ -323,6 +328,8 @@ export async function operationsDashboard() {
     prisma.stockActivity.findMany({ include: { performedBy: person }, orderBy: { createdAt: 'desc' }, take: 10 }),
     prisma.stockEntry.groupBy({ by: ['status'], _count: { _all: true } }),
   ]);
+  
+  
   return { totalStockEntries, pendingStockEntries, completedStockEntries, stockSentToLogistics, recentStockEntries, recentActivities, stockOverview: stockOverview.map(row => ({ status: row.status, count: row._count._all })) };
 }
 
