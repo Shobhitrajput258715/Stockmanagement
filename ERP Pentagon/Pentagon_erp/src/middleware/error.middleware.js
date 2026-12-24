@@ -7,7 +7,7 @@ const errorMiddleware = (err, req, res, next) => {
   if (err.name === 'MulterError') return res.status(400).json({success:false,message:'Invalid upload or file too large'});
   if (err.code === 'P2025') return res.status(404).json({success:false,message:'Record not found'});
   if (['P2002','P2003','P2034'].includes(err.code)) return res.status(409).json({success:false,message:'Record conflict; refresh and retry'});
-  console.error('API ERROR:', err.name, err.code);
+  console.error('API ERROR:', err.code, err.message, err.meta);
 
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({

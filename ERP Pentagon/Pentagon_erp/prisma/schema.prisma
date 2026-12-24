@@ -22,6 +22,7 @@ model User {
   approvedRequests    ProcurementRequest[] @relation("ApprovedBy")
   roles               UserRole[]
 
+  stockOuts StockOut[] @relation("StockOutActor")
   salesVisits SalesVisit[]
   stockEntries StockEntry[] @relation("StockEntryCreator")
   stockTransfers StockTransfer[] @relation("StockTransferActor")
@@ -966,10 +967,10 @@ enum StockDeliveryStatus {
 }
 
 model StockEntry {
-  id                    Int                 @id @default(autoincrement())
-  entryNumber           String              @unique
+  id                    Int                  @id @default(autoincrement())
+  entryNumber           String               @unique
   invoiceNumber         String
-  invoiceKey            String              @unique
+  invoiceKey            String               @unique
   invoiceDate           DateTime?
   supplierName          String
   supplierContact       String?
@@ -977,24 +978,26 @@ model StockEntry {
   itemDescription       String?
   category              String?
   quantity              Int
+  availableQuantity     Int                  @default(0)
   unit                  String
-  unitPrice             Decimal?            @db.Decimal(12, 2)
-  totalAmount           Decimal?            @db.Decimal(12, 2)
+  unitPrice             Decimal?             @db.Decimal(12, 2)
+  totalAmount           Decimal?             @db.Decimal(12, 2)
   warehouse             String
   receivedDate          DateTime?
   remarks               String?
   currentLocation       String?
-  status                StockWorkflowStatus @default(PENDING)
+  status                StockWorkflowStatus  @default(PENDING)
   createdById           Int
-  createdBy             User                @relation("StockEntryCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy             User                 @relation("StockEntryCreator", fields: [createdById], references: [id], onDelete: Restrict)
   invoiceDocument       StockInvoiceDocument?
   transfers             StockTransfer[]
   receipts              StockReceipt[]
   trackingEvents        StockTrackingEvent[]
   deliveries            StockDelivery[]
+  stockOuts             StockOut[]
   activities            StockActivity[]
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @updatedAt
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
 
   @@index([status, createdAt])
   @@index([supplierName])
@@ -1059,6 +1062,7 @@ model StockDelivery {
   deliveryNumber    String              @unique
   stockEntryId      Int
   stockEntry        StockEntry          @relation(fields: [stockEntryId], references: [id], onDelete: Restrict)
+  quantity          Int
   deliveryDate      DateTime
   destination       String
   receiverName      String
@@ -1067,6 +1071,7 @@ model StockDelivery {
   trackingNumber    String?
   remarks           String?
   status            StockDeliveryStatus @default(PENDING)
+  stockOut          StockOut?
   createdById       Int
   createdBy         User                @relation("StockDeliveryCreator", fields: [createdById], references: [id], onDelete: Restrict)
   deliveredAt       DateTime?
@@ -1094,4 +1099,21 @@ model StockActivity {
 
   @@index([stockEntryId, createdAt])
   @@index([module, createdAt])
+}
+
+model StockOut {
+  id           Int           @id @default(autoincrement())
+  stockEntryId Int           
+  stockEntry   StockEntry    @relation(fields: [stockEntryId], references: [id], onDelete: Restrict)
+  deliveryId   Int           @unique
+  delivery     StockDelivery @relation(fields: [deliveryId], references: [id], onDelete: Restrict)
+  quantity     Int
+  destination  String
+  stockOutAt   DateTime      @default(now())
+  createdById  Int
+  createdBy    User          @relation("StockOutActor", fields: [createdById], references: [id], onDelete: Restrict)
+  remarks      String?
+
+  @@index([stockOutAt])
+  @@index([stockEntryId])
 }

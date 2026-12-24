@@ -35,5 +35,6 @@ router.get('/deliveries', requireRoles(dispatchRoles), c.listDeliveries);
 router.post('/deliveries', requireRoles(dispatchRoles), c.createDelivery);
 router.get('/deliveries/:id', requireRoles(dispatchRoles), c.getDelivery);
 router.patch('/deliveries/:id', requireRoles(dispatchRoles), c.updateDelivery);
+router.get('/stock-outs', requireRoles(stockRoles), c.listStockOuts);
 
 export default router;

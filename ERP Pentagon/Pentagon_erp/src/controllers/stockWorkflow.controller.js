@@ -12,6 +12,7 @@ import {
   stockListSchema,
   trackingSchema,
   transferSchema,
+  stockOutListSchema,
 } from "../validators/stockWorkflow.validator.js";
 
 const ok = (res, data, status = 200) =>
@@ -175,4 +176,11 @@ export const updateDelivery = asyncHandler(async (req, res) =>
       req.user.id,
     ),
   ),
+);
+
+export const listStockOuts = asyncHandler(async (req, res) =>
+  res.json({
+    success: true,
+    ...await service.listStockOuts(stockOutListSchema.parse(req.query)),
+  }),
 );
